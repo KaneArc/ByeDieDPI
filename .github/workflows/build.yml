@@ -17,6 +17,8 @@ concurrency:
 env:
   # Used only when the native sources are not checked out as git submodules.
   BYEDPI_REPO: https://github.com/hufrea/byedpi.git
+  # The Android glue code (byedpi-jni.c) is written against this ByeDPI release. Change it only together with that file.
+  BYEDPI_REF: v0.17.3
   HEV_REPO: https://github.com/heiher/hev-socks5-tunnel.git
 
 jobs:
@@ -34,15 +36,20 @@ jobs:
       # the directories are empty, so fetch the upstream sources instead.
       - name: Ensure native sources
         run: |
-          fetch() { # repo path
+          fetch() { # repo path [ref]
             if [ -z "$(ls -A "$2" 2>/dev/null)" ]; then
-              echo "Fetching $1 into $2"
+              echo "Fetching $1 ${3:-(default branch)} into $2"
               rm -rf "$2"
-              git clone --depth 1 --recurse-submodules --shallow-submodules "$1" "$2"
+              if [ -n "$3" ]; then
+                git clone --depth 1 --branch "$3" --recurse-submodules --shallow-submodules "$1" "$2"
+              else
+                git clone --depth 1 --recurse-submodules --shallow-submodules "$1" "$2"
+              fi
             fi
           }
-          fetch "$BYEDPI_REPO" app/src/main/cpp/byedpi
+          fetch "$BYEDPI_REPO" app/src/main/cpp/byedpi "$BYEDPI_REF"
           fetch "$HEV_REPO" app/src/main/jni/hev-socks5-tunnel
+          git -C app/src/main/cpp/byedpi log -1 --oneline || true
           test -f app/src/main/cpp/byedpi/main.c || test -f app/src/main/cpp/byedpi/proxy.c
           test -f app/src/main/jni/hev-socks5-tunnel/Android.mk
 
@@ -64,10 +71,19 @@ jobs:
         run: chmod +x gradlew
 
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest --stacktrace --console=plain 2>&1 | tee build.log
 
       - name: Build debug APKs
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --stacktrace --console=plain 2>&1 | tee build.log
+
+      - name: Show compiler errors
+        if: failure()
+        run: |
+          grep -nE "error|undefined reference|e: file|FAILED|What went wrong" -A3 build.log | head -80
 
       - name: Decode signing key
         if: env.HAS_KEYSTORE == 'true'
