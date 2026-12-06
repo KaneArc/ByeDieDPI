@@ -1,0 +1,28 @@
+# OS
+.DS_Store
+
+# IDE
+.idea/
+.kotlin/
+*.iml
+
+# Gradle
+.gradle/
+build/
+
+# Local config
+local.properties
+
+# Android
+/captures
+.externalNativeBuild
+.cxx
+
+# JNI
+app/src/main/jniLibs/
+.gradle/
+build/
+local.properties
+*.jks
+app/src/main/jniLibs/
+.idea/

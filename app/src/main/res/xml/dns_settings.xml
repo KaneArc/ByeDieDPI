@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:tag="dns_settings">
+
+    <androidx.preference.PreferenceCategory
+        android:title="@string/dns_upstream_category">
+
+        <Preference
+            android:key="dns_servers_editor"
+            android:icon="@drawable/ic_dns"
+            android:title="@string/dns_servers"
+            app:fragment="io.github.romanvht.byedpi.fragments.DnsServersFragment" />
+
+        <SwitchPreference
+            android:key="dns_via_proxy"
+            android:icon="@drawable/ic_vpn_key"
+            android:title="@string/dns_via_proxy"
+            android:summary="@string/dns_via_proxy_summary"
+            android:defaultValue="true" />
+
+        <EditTextPreference
+            android:key="dns_timeout"
+            android:icon="@drawable/ic_speed"
+            android:title="@string/dns_timeout"
+            android:inputType="number"
+            android:defaultValue="4000"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreference
+            android:key="dns_cache"
+            android:icon="@drawable/ic_autorenew"
+            android:title="@string/dns_cache"
+            android:summary="@string/dns_cache_summary"
+            android:defaultValue="true" />
+
+        <SwitchPreference
+            android:key="dns_intercept_all"
+            android:icon="@drawable/ic_network"
+            android:title="@string/dns_intercept_all"
+            android:summary="@string/dns_intercept_all_summary"
+            android:defaultValue="false" />
+
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory
+        android:title="@string/dns_filtering_category">
+
+        <SwitchPreference
+            android:key="dns_filter_enable"
+            android:icon="@drawable/ic_shield"
+            android:title="@string/dns_filter_enable"
+            android:summary="@string/dns_filter_enable_summary"
+            android:defaultValue="true" />
+
+        <ListPreference
+            android:key="dns_block_mode"
+            android:icon="@drawable/ic_block"
+            android:title="@string/dns_block_mode"
+            android:entries="@array/dns_block_modes"
+            android:entryValues="@array/dns_block_modes_entries"
+            android:summary="%s"
+            android:defaultValue="zero" />
+
+        <SwitchPreference
+            android:key="dns_check_cname"
+            android:icon="@drawable/ic_filter_list"
+            android:title="@string/dns_check_cname"
+            android:summary="@string/dns_check_cname_summary"
+            android:defaultValue="true" />
+
+        <SwitchPreference
+            android:key="dns_auto_update"
+            android:icon="@drawable/ic_autorenew"
+            android:title="@string/dns_auto_update"
+            android:defaultValue="true" />
+
+        <EditTextPreference
+            android:key="dns_update_interval"
+            android:title="@string/dns_update_interval"
+            android:inputType="number"
+            android:defaultValue="7"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreference
+            android:key="dns_update_unmetered"
+            android:title="@string/dns_update_unmetered"
+            android:defaultValue="false" />
+
+    </androidx.preference.PreferenceCategory>
+
+</PreferenceScreen>

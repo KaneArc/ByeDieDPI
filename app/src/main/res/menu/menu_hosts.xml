@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_import_hosts"
+        android:title="@string/hosts_import"
+        android:icon="@drawable/ic_folder"
+        app:showAsAction="ifRoom|withText" />
+
+    <item
+        android:id="@+id/action_clear_hosts"
+        android:title="@string/hosts_clear"
+        app:showAsAction="never" />
+
+</menu>
