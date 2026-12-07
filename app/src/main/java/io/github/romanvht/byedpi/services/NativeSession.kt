@@ -12,6 +12,7 @@ import android.os.RemoteException
 import android.util.Log
 import io.github.romanvht.byedpi.core.ByeDpiProxy
 import io.github.romanvht.byedpi.core.TProxyService
+import io.github.romanvht.byedpi.core.WsWindow
 import io.github.romanvht.byedpi.core.tunnel.TunnelFilter
 import io.github.romanvht.byedpi.data.Configuration
 import io.github.romanvht.byedpi.data.DnsEngineConfig
@@ -208,6 +209,7 @@ internal class NativeSession(
         startJob = scope.launch {
             try {
                 val engine = withContext(Dispatchers.IO) { ByeDpiProxy() }
+                WsWindow.setEnabled(config.dnsEngine?.wsWindow == true)
                 proxy = engine
                 proxyThread = runNative("ByeDPI") { engine.startProxy(config.args.toTypedArray()) }
                 withTimeout(START_TIMEOUT) { awaitProxy(config.host, config.port) }

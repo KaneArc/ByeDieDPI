@@ -84,4 +84,17 @@
         <item>zero</item>
         <item>nxdomain</item>
     </string-array>
+
+    <string-array name="youtube_ws_modes">
+        <item>@string/youtube_ws_mode_disabled</item>
+        <item>@string/youtube_ws_mode_fake</item>
+        <item>@string/youtube_ws_mode_disorder</item>
+        <item>@string/youtube_ws_mode_disorder2</item>
+    </string-array>
+    <string-array name="youtube_ws_modes_entries">
+        <item>disabled</item>
+        <item>ws-fake</item>
+        <item>ws-disorder</item>
+        <item>ws-disorder2</item>
+    </string-array>
 </resources>

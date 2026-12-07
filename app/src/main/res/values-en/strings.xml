@@ -328,4 +328,15 @@
     <string name="blocked_apps_summary">Blocked apps: %d</string>
     <string name="blocked_apps_hint">Selected apps get no internet at all while the ByeDPI VPN is running. Blocking takes priority over the app list. With IPv6 disabled, all IPv6 traffic is dropped</string>
     <string name="backup_dns_rules">DNS rules (hosts and lists)</string>
+
+    <!-- YouTube WS -->
+    <string name="youtube_ws_category">YouTube WS</string>
+    <string name="youtube_ws_mode">YouTube WS mode (googlevideo.com)</string>
+    <string name="youtube_ws_mode_disabled">Disabled</string>
+    <string name="youtube_ws_mode_fake">ws-fake</string>
+    <string name="youtube_ws_mode_disorder">ws-disorder (default)</string>
+    <string name="youtube_ws_mode_disorder2">ws-disorder2</string>
+    <string name="youtube_ws_window">Limit initial TCP window (approximation)</string>
+    <string name="youtube_ws_window_summary">Small window in the SYN of connections to googlevideo.com. Not zapret2 wssize: an Android app cannot rewrite packets. The window grows quickly once data flows</string>
+    <string name="youtube_ws_window_needs_dns">Needs Advanced DNS turned on (VPN mode): googlevideo.com addresses come from DNS answers</string>
 </resources>

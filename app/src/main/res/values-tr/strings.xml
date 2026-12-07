@@ -328,4 +328,15 @@
     <string name="blocked_apps_summary">Engellenen uygulama: %d</string>
     <string name="blocked_apps_hint">Seçilen uygulamalar ByeDPI VPN çalışırken hiç internet erişemez. Engelleme uygulama listesinden önceliklidir. IPv6 kapalıysa tüm IPv6 trafiği düşürülür</string>
     <string name="backup_dns_rules">DNS kuralları (hosts ve listeler)</string>
+
+    <!-- YouTube WS -->
+    <string name="youtube_ws_category">YouTube WS</string>
+    <string name="youtube_ws_mode">YouTube WS modu (googlevideo.com)</string>
+    <string name="youtube_ws_mode_disabled">Kapalı</string>
+    <string name="youtube_ws_mode_fake">ws-fake</string>
+    <string name="youtube_ws_mode_disorder">ws-disorder (varsayılan)</string>
+    <string name="youtube_ws_mode_disorder2">ws-disorder2</string>
+    <string name="youtube_ws_window">Başlangıç TCP penceresini sınırla (yaklaşık)</string>
+    <string name="youtube_ws_window_summary">googlevideo.com bağlantılarının SYN paketinde küçük pencere. zapret2 wssize değildir: Android uygulaması paketleri değiştiremez. Veri akmaya başlayınca pencere hızla büyür</string>
+    <string name="youtube_ws_window_needs_dns">Gelişmiş DNS açık olmalı (VPN modu): googlevideo.com adresleri DNS yanıtlarından alınır</string>
 </resources>

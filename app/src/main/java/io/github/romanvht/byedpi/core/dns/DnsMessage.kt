@@ -204,6 +204,18 @@ internal object DnsMessage {
         return result
     }
 
+    /** Raw A and AAAA addresses of the answer section. */
+    fun addresses(msg: ByteArray, length: Int): List<ByteArray> {
+        val result = ArrayList<ByteArray>()
+        for (record in records(msg, length) ?: return result) {
+            if (record.section != 0) continue
+            val isA = record.type == TYPE_A && record.rdataLen == 4
+            val isAaaa = record.type == TYPE_AAAA && record.rdataLen == 16
+            if (isA || isAaaa) result.add(msg.copyOfRange(record.rdataPos, record.rdataPos + record.rdataLen))
+        }
+        return result
+    }
+
     /** Smallest TTL of answer and authority records, or -1 when there are none. */
     fun minTtl(msg: ByteArray, length: Int): Long {
         var min = -1L

@@ -97,3 +97,22 @@ ByeDieDPI is a fork of [ByeByeDPI](https://github.com/romanvht/ByeByeDPI) by rom
 Local: `git submodule update --init --recursive`, then `./gradlew assembleDebug` (needs JDK 17, Android SDK, NDK and CMake 3.22.1).
 
 GitHub Actions (`.github/workflows/build.yml`) builds on every push and pull request, runs the unit tests and uploads the APKs as artifacts. Pushing a tag such as `v1.8.2` publishes a GitHub release. To get a signed release APK, add these repository secrets: `KEYSTORE_BASE64` (base64 of the keystore file), `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+
+## YouTube WS (googlevideo.com)
+
+Inspired by the `GooglevideoWS` profile of zapret2 as used in Flowseal's zapret-discord-youtube. Settings → "YouTube WS".
+
+Modes: `disabled`, `ws-fake`, `ws-disorder` (default), `ws-disorder2`. When disabled, nothing is added and no native code is active.
+
+**What it does**
+- Adds a ByeDPI group in front of yours that only matches TLS on port 443 to `googlevideo.com` and its subdomains. ByeDPI matches the SNI, no server IPs are hardcoded.
+- `ws-disorder` cuts the ClientHello after byte 1 and at *middle of the second level domain minus 1* (`-d1 -d-11+se`), the zapret2 `multidisorder:pos=1,midsld-1`. `ws-fake` adds a fake part from four zero bytes. `ws-disorder2` uses a different cut (`-d1 -d0+sm`).
+- "Limit initial TCP window": the proxy sets `TCP_WINDOW_CLAMP` before connecting to addresses that the DNS engine resolved for googlevideo.com, so the SYN carries a small window (measured: 1152 bytes, scale 0 instead of 65495, scale 9).
+
+**What it is not**
+- zapret2's `wssize` rewrites TCP window and scale fields of packets on the wire (`wsize=1:scale=1`), with `wssize_first_retry` and `wssize_compensate` adjusting later packets. An unprivileged Android app cannot do that: hev-socks5-tunnel terminates the app's TCP, and the server-facing connection is an ordinary kernel socket of the proxy. The clamp only shapes the initial window; Linux receive autotuning raises it again as soon as data flows (measured: 1152 → 52416 → 65535 within the first ACKs). The window scale chosen for the SYN caps the connection at 64 KiB afterwards.
+- ByeDPI's `--disorder` is not zapret2's `multidisorder`, and `ip_id=zero` has no equivalent.
+- The exact parameters of upstream `ws-fake` and `ws-disorder2` could not be read, the cut points are this project's own choice.
+- The window limit needs Advanced DNS (VPN mode) to learn the addresses, so the first connection to an address resolved before the VPN started is not limited.
+
+Tests: `app/src/test/native/run.sh` (needs root, run in CI) checks the native hook on Linux; `YoutubeWsTest` checks the generated arguments.

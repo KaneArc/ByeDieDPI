@@ -23,9 +23,11 @@ import androidx.core.content.ContextCompat
 import io.github.romanvht.byedpi.core.ByeDpiProxyCmdPreferences
 import io.github.romanvht.byedpi.core.ByeDpiProxyPreferences
 import io.github.romanvht.byedpi.core.ByeDpiProxyUIPreferences
+import io.github.romanvht.byedpi.core.YoutubeWs
 import io.github.romanvht.byedpi.data.Configuration
 import io.github.romanvht.byedpi.data.Mode
 import io.github.romanvht.byedpi.data.PrivateDnsState
+import io.github.romanvht.byedpi.data.YoutubeWsMode
 import io.github.romanvht.byedpi.data.START_ACTION
 import io.github.romanvht.byedpi.utility.*
 import kotlinx.coroutines.CompletableDeferred
@@ -52,8 +54,10 @@ internal class NativeEngine(
             }
             val (defaultHost, defaultPort) = preferences.getProxyIpAndPort()
             val (host, port) = args.toList().checkIpAndPortInArgs()
+            val wsMode = preferences.getYoutubeWsMode()
+            val wsFake = if (wsMode == YoutubeWsMode.WsFake) YoutubeWs.fakeFile(context).absolutePath else null
             return Configuration(
-                args.toList(), host ?: defaultHost, (port ?: defaultPort).toInt(),
+                YoutubeWs.inject(args.toList(), wsMode, wsFake), host ?: defaultHost, (port ?: defaultPort).toInt(),
                 dns = if (PrivateDnsUtils.getState(context) is PrivateDnsState.Configured) ""
                     else preferences.getStringNotNull("dns_ip", "1.1.1.1"),
                 ipv6 = preferences.getBoolean("ipv6_enable", false),

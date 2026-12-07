@@ -70,6 +70,9 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
+      - name: Native tests (YouTube WS window hook)
+        run: sudo app/src/test/native/run.sh
+
       - name: Unit tests
         run: |
           set -o pipefail

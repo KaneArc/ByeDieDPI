@@ -130,6 +130,8 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
         val dnsFilterLists = findPreferenceNotNull<Preference>("dns_filter_lists")
         val dnsHosts = findPreferenceNotNull<Preference>("dns_hosts_editor")
         val blockedApps = findPreferenceNotNull<Preference>("blocked_apps")
+        val wsMode = findPreferenceNotNull<ListPreference>("youtube_ws_mode")
+        val wsWindow = findPreferenceNotNull<SwitchPreference>("youtube_ws_window")
 
         val applistType = findPreferenceNotNull<ListPreference>("applist_type")
         val selectedApps = findPreferenceNotNull<Preference>("selected_apps")
@@ -168,6 +170,13 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
         blockedApps.summary = getString(
             R.string.blocked_apps_summary,
             sharedPreferences?.getBlockedApps()?.size ?: 0
+        )
+
+        // The window limit needs the DNS engine: it learns the googlevideo.com addresses from DNS answers
+        wsWindow.isVisible = mode == Mode.VPN
+        wsWindow.isEnabled = wsMode.value != "disabled" && engineActive
+        wsWindow.summary = getString(
+            if (engineActive) R.string.youtube_ws_window_summary else R.string.youtube_ws_window_needs_dns
         )
 
         when (mode) {

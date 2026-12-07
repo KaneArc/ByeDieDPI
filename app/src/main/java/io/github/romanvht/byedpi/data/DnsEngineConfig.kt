@@ -15,6 +15,8 @@ data class DnsEngineConfig(
     val cache: Boolean = true,
     val timeoutMs: Int = 4000,
     val checkCname: Boolean = true,
+    /** Register addresses of googlevideo.com answers for the native YouTube WS window limit. */
+    val wsWindow: Boolean = false,
 ) {
     enum class BlockMode(val value: String) {
         /** Answer with 0.0.0.0 / :: */
@@ -37,6 +39,7 @@ data class DnsEngineConfig(
         putBoolean(CACHE, cache)
         putInt(TIMEOUT, timeoutMs)
         putBoolean(CHECK_CNAME, checkCname)
+        putBoolean(WS_WINDOW, wsWindow)
     }
 
     companion object {
@@ -48,6 +51,7 @@ data class DnsEngineConfig(
         private const val CACHE = "cache"
         private const val TIMEOUT = "timeout"
         private const val CHECK_CNAME = "check_cname"
+        private const val WS_WINDOW = "ws_window"
 
         fun fromBundle(bundle: Bundle): DnsEngineConfig = DnsEngineConfig(
             servers = bundle.getStringArray(SERVERS).orEmpty().mapNotNull { DnsServer.parse(it) },
@@ -58,6 +62,7 @@ data class DnsEngineConfig(
             cache = bundle.getBoolean(CACHE, true),
             timeoutMs = bundle.getInt(TIMEOUT, 4000).coerceIn(500, 30_000),
             checkCname = bundle.getBoolean(CHECK_CNAME, true),
+            wsWindow = bundle.getBoolean(WS_WINDOW),
         )
     }
 }

@@ -2,6 +2,8 @@ package io.github.romanvht.byedpi.core.dns
 
 import android.os.SystemClock
 import android.util.Log
+import io.github.romanvht.byedpi.core.WsWindow
+import io.github.romanvht.byedpi.core.YoutubeWs
 import io.github.romanvht.byedpi.data.DnsEngineConfig
 import java.io.Closeable
 import java.io.IOException
@@ -48,6 +50,10 @@ internal class DnsResolver(
                     return DnsMessage.blocked(query, q, config.blockMode == DnsEngineConfig.BlockMode.NxDomain)
                 }
             }
+        }
+
+        if (config.wsWindow && DnsMessage.rcode(response) == DnsMessage.RCODE_NOERROR && YoutubeWs.matches(q.name)) {
+            WsWindow.register(response)
         }
 
         if (config.cache) cachePut(key, response)

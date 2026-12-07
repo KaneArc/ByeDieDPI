@@ -328,4 +328,15 @@
     <string name="blocked_apps_summary">Заблокировано приложений: %d</string>
     <string name="blocked_apps_hint">Выбранные приложения полностью лишены интернета, пока работает VPN ByeDPI. Блокировка важнее списка обхода. При выключенном IPv6 весь IPv6-трафик отбрасывается</string>
     <string name="backup_dns_rules">Правила DNS (hosts и списки)</string>
+
+    <!-- YouTube WS -->
+    <string name="youtube_ws_category">YouTube WS</string>
+    <string name="youtube_ws_mode">Режим YouTube WS (googlevideo.com)</string>
+    <string name="youtube_ws_mode_disabled">Выключен</string>
+    <string name="youtube_ws_mode_fake">ws-fake</string>
+    <string name="youtube_ws_mode_disorder">ws-disorder (по умолчанию)</string>
+    <string name="youtube_ws_mode_disorder2">ws-disorder2</string>
+    <string name="youtube_ws_window">Ограничить начальное TCP-окно (приближение)</string>
+    <string name="youtube_ws_window_summary">Малое окно в SYN для соединений с googlevideo.com. Это не wssize из zapret2: приложение Android не может менять пакеты. Окно быстро растёт, когда идут данные</string>
+    <string name="youtube_ws_window_needs_dns">Нужен включённый расширенный DNS (режим VPN): адреса googlevideo.com берутся из ответов DNS</string>
 </resources>

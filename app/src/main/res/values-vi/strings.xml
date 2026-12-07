@@ -329,4 +329,15 @@
     <string name="blocked_apps_summary">Ứng dụng bị chặn: %d</string>
     <string name="blocked_apps_hint">Các ứng dụng đã chọn hoàn toàn không có internet khi VPN ByeDPI chạy. Chặn được ưu tiên hơn danh sách ứng dụng. Khi tắt IPv6, mọi lưu lượng IPv6 bị loại bỏ</string>
     <string name="backup_dns_rules">Quy tắc DNS (hosts và danh sách)</string>
+
+    <!-- YouTube WS -->
+    <string name="youtube_ws_category">YouTube WS</string>
+    <string name="youtube_ws_mode">Chế độ YouTube WS (googlevideo.com)</string>
+    <string name="youtube_ws_mode_disabled">Tắt</string>
+    <string name="youtube_ws_mode_fake">ws-fake</string>
+    <string name="youtube_ws_mode_disorder">ws-disorder (mặc định)</string>
+    <string name="youtube_ws_mode_disorder2">ws-disorder2</string>
+    <string name="youtube_ws_window">Giới hạn cửa sổ TCP ban đầu (xấp xỉ)</string>
+    <string name="youtube_ws_window_summary">Cửa sổ nhỏ trong SYN của kết nối tới googlevideo.com. Không phải wssize của zapret2: ứng dụng Android không thể sửa gói tin. Cửa sổ tăng nhanh khi có dữ liệu</string>
+    <string name="youtube_ws_window_needs_dns">Cần bật DNS nâng cao (chế độ VPN): địa chỉ googlevideo.com lấy từ phản hồi DNS</string>
 </resources>

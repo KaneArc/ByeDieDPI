@@ -328,4 +328,15 @@
     <string name="blocked_apps_summary">Бұғатталған қолданба: %d</string>
     <string name="blocked_apps_hint">Таңдалған қолданбалар ByeDPI VPN жұмыс істеп тұрғанда интернетке мүлде қосыла алмайды. Бұғаттау қолданбалар тізімінен басым. IPv6 өшірулі болса, барлық IPv6 трафигі тасталады</string>
     <string name="backup_dns_rules">DNS ережелері (hosts және тізімдер)</string>
+
+    <!-- YouTube WS -->
+    <string name="youtube_ws_category">YouTube WS</string>
+    <string name="youtube_ws_mode">YouTube WS режимі (googlevideo.com)</string>
+    <string name="youtube_ws_mode_disabled">Өшірулі</string>
+    <string name="youtube_ws_mode_fake">ws-fake</string>
+    <string name="youtube_ws_mode_disorder">ws-disorder (әдепкі)</string>
+    <string name="youtube_ws_mode_disorder2">ws-disorder2</string>
+    <string name="youtube_ws_window">Бастапқы TCP терезесін шектеу (жуықтау)</string>
+    <string name="youtube_ws_window_summary">googlevideo.com қосылымдарының SYN пакетіндегі кіші терезе. Бұл zapret2 wssize емес: Android қолданбасы пакеттерді өзгерте алмайды. Деректер келе бастағанда терезе тез өседі</string>
+    <string name="youtube_ws_window_needs_dns">Кеңейтілген DNS қосулы болуы керек (VPN режимі): googlevideo.com мекенжайлары DNS жауаптарынан алынады</string>
 </resources>

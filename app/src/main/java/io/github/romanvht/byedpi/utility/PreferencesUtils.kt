@@ -9,6 +9,7 @@ import io.github.romanvht.byedpi.data.DnsEngineConfig
 import io.github.romanvht.byedpi.data.DnsServer
 import io.github.romanvht.byedpi.data.Mode
 import io.github.romanvht.byedpi.data.PrivateDnsState
+import io.github.romanvht.byedpi.data.YoutubeWsMode
 
 private const val DEFAULT_CMD_ARGS = "-o1 -a1 -r-5+se"
 
@@ -123,5 +124,9 @@ fun SharedPreferences.getDnsEngineConfig(context: Context): DnsEngineConfig? {
         cache = this.getBoolean("dns_cache", true),
         timeoutMs = getIntStringNotNull("dns_timeout", 4000).coerceIn(500, 30_000),
         checkCname = this.getBoolean("dns_check_cname", true),
+        wsWindow = getYoutubeWsMode() != YoutubeWsMode.Disabled && this.getBoolean("youtube_ws_window", true),
     )
 }
+
+fun SharedPreferences.getYoutubeWsMode(): YoutubeWsMode =
+    YoutubeWsMode.fromValue(this.getString("youtube_ws_mode", null))

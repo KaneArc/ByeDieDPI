@@ -85,6 +85,28 @@
     </androidx.preference.PreferenceCategory>
 
     <androidx.preference.PreferenceCategory
+        android:key="youtube_ws_category"
+        android:title="@string/youtube_ws_category">
+
+        <ListPreference
+            android:key="youtube_ws_mode"
+            android:icon="@drawable/ic_filter_list"
+            android:title="@string/youtube_ws_mode"
+            android:entries="@array/youtube_ws_modes"
+            android:entryValues="@array/youtube_ws_modes_entries"
+            android:defaultValue="ws-disorder"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreference
+            android:key="youtube_ws_window"
+            android:icon="@drawable/ic_speed"
+            android:title="@string/youtube_ws_window"
+            android:summary="@string/youtube_ws_window_summary"
+            android:defaultValue="true" />
+
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory
         android:key="dns_filter_category"
         android:title="@string/dns_engine_category">
 
