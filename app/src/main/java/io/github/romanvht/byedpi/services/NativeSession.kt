@@ -12,10 +12,18 @@ import android.os.RemoteException
 import android.util.Log
 import io.github.romanvht.byedpi.core.ByeDpiProxy
 import io.github.romanvht.byedpi.core.TProxyService
+import com.google.gson.Gson
+import io.github.romanvht.byedpi.core.RustNet
 import io.github.romanvht.byedpi.core.WsWindow
+import io.github.romanvht.byedpi.core.proxy.FakeIpTable
+import io.github.romanvht.byedpi.core.proxy.FakeTarget
+import io.github.romanvht.byedpi.core.proxy.ProxyGateway
+import io.github.romanvht.byedpi.core.proxy.ProxyRouter
 import io.github.romanvht.byedpi.core.tunnel.TunnelFilter
 import io.github.romanvht.byedpi.data.Configuration
 import io.github.romanvht.byedpi.data.DnsEngineConfig
+import io.github.romanvht.byedpi.data.ProxyRoute
+import io.github.romanvht.byedpi.data.TgWsConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +70,8 @@ internal class NativeSession(
     private var tunnelThread: Thread? = null
     private var tunFd: ParcelFileDescriptor? = null
     private var filter: TunnelFilter? = null
+    private var gateway: ProxyGateway? = null
+    private var tgHandle: Long = 0L
     private var startJob: Job? = null
 
     val binder: IBinder get() = messenger.binder
@@ -107,6 +117,8 @@ internal class NativeSession(
                 tunnelThread?.join()
                 proxyThread?.join()
                 filter?.close()
+                gateway?.close()
+                RustNet.stop(tgHandle)
                 tunFd?.close()
             } catch (e: Throwable) {
                 Log.w(TAG, "Failed to stop engine gracefully", e)
@@ -191,6 +203,8 @@ internal class NativeSession(
             data.getStringArray(EngineProtocol.APPS)?.toList().orEmpty(),
             data.getStringArray(EngineProtocol.BLOCKED_APPS)?.toList().orEmpty(),
             data.getBundle(EngineProtocol.DNS_ENGINE)?.let { DnsEngineConfig.fromBundle(it) },
+            data.getString(EngineProtocol.PROXY_ROUTES)?.let { parseRoutes(it) }.orEmpty(),
+            data.getString(EngineProtocol.TG_WS)?.let { parseTgWs(it) },
         )
         state = EngineProtocol.STATE_STARTING
         reply(EngineProtocol.CONFIGURED)
@@ -208,20 +222,43 @@ internal class NativeSession(
         nativeStarted = true
         startJob = scope.launch {
             try {
+                Log.i(TAG, "Effective ByeDPI arguments: ${config.args.joinToString(" ")}")
                 val engine = withContext(Dispatchers.IO) { ByeDpiProxy() }
                 WsWindow.setEnabled(config.dnsEngine?.wsWindow == true)
                 proxy = engine
                 proxyThread = runNative("ByeDPI") { engine.startProxy(config.args.toTypedArray()) }
                 withTimeout(START_TIMEOUT) { awaitProxy(config.host, config.port) }
+                startTelegram(config)
                 createTunnel?.let { create ->
                     val fd = create(config)
                     tunFd = fd
+                    var router: ProxyRouter? = null
+                    var fakeIps: FakeIpTable? = null
+                    if (config.proxyRoutes.isNotEmpty()) {
+                        // Upstream proxies: hev talks to this gateway, which passes everything that has no proxy rule on to ByeDPI
+                        val table = FakeIpTable()
+                        val rules = ProxyRouter(service, config.proxyRoutes)
+                        val started = ProxyGateway(config.proxyRoutes, proxyAddress(config.host), config.port)
+                        // Without the gateway proxied apps would go out directly, so this is a startup failure
+                        if (!started.isRunning) throw IllegalStateException("Proxy gateway: ${started.error()}")
+                        table.listener = { slot, target ->
+                            when (target) {
+                                is FakeTarget.Domain -> RustNet.fakeSet(slot, target.name, ByteArray(0), target.proxyId)
+                                is FakeTarget.Address -> RustNet.fakeSet(slot, "", target.ip, target.proxyId)
+                            }
+                        }
+                        gateway = started
+                        fakeIps = table
+                        router = rules
+                    }
                     val tunnelFd = if (config.needsPacketFilter) {
                         val packetFilter = withContext(Dispatchers.IO) {
                             TunnelFilter(
                                 service, fd, config.blockedApps, config.dnsEngine,
                                 proxyAddress(config.host), config.port,
-                                dropIpv6 = !config.ipv6 && config.blockedApps.isNotEmpty(),
+                                dropIpv6 = !config.ipv6 && config.appsInVpn.isNotEmpty(),
+                                router = router,
+                                fakeIps = fakeIps,
                             )
                         }
                         filter = packetFilter
@@ -234,9 +271,14 @@ internal class NativeSession(
                         appendLine("misc:")
                         appendLine("  task-stack-size: 81920")
                         appendLine("socks5:")
-                        appendLine("  address: ${config.host}")
-                        appendLine("  port: ${config.port}")
+                        appendLine("  address: ${if (gateway != null) "127.0.0.1" else config.host}")
+                        appendLine("  port: ${gateway?.port ?: config.port}")
                         appendLine("  udp: udp")
+                        // The gateway only accepts the tunnel engine: other apps on the phone can not use it
+                        gateway?.let {
+                            appendLine("  username: byedie")
+                            appendLine("  password: ${it.token}")
+                        }
                     }
                     tunnelThread = runNative("HEV") { TProxyService.startTunnel(tunnelConfig, tunnelFd.fd) }
                     delay(100)
@@ -263,6 +305,32 @@ internal class NativeSession(
             "$name: ${e.message ?: "native engine failed"}"
         }
         handler.post { if (state != EngineProtocol.STATE_STOPPING) fail(error) }
+    }
+
+    private fun parseTgWs(json: String): TgWsConfig? = try {
+        Gson().fromJson(json, TgWsConfig::class.java)
+    } catch (e: Exception) {
+        Log.w(TAG, "Invalid Telegram proxy configuration", e)
+        null
+    }
+
+    /** The Telegram proxy is a convenience: if it cannot start, the connection itself still works. */
+    private fun startTelegram(config: Configuration) {
+        val tg = config.tgWs ?: return
+        val handle = RustNet.startTelegram(tg.copy(byedpiHost = proxyAddress(config.host), byedpiPort = config.port))
+        if (handle == 0L) {
+            Log.e(TAG, "Telegram proxy did not start: ${RustNet.lastError()}")
+            return
+        }
+        tgHandle = handle
+        Log.i(TAG, "Telegram proxy listens on 127.0.0.1:${RustNet.telegramPort(handle)}")
+    }
+
+    private fun parseRoutes(json: String): List<ProxyRoute> = try {
+        Gson().fromJson(json, Array<ProxyRoute>::class.java).toList()
+    } catch (e: Exception) {
+        Log.w(TAG, "Invalid proxy routes", e)
+        emptyList()
     }
 
     private fun proxyAddress(host: String): String = when (host) {

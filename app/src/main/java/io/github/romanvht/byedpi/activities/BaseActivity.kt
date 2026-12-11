@@ -1,12 +1,11 @@
 package io.github.romanvht.byedpi.activities
 
-import android.os.Build
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.color.DynamicColors
 import io.github.romanvht.byedpi.R
 import io.github.romanvht.byedpi.utility.SettingsUtils
+import io.github.romanvht.byedpi.utility.ThemeUtils
 import io.github.romanvht.byedpi.utility.getPreferences
 import io.github.romanvht.byedpi.utility.getStringNotNull
 
@@ -21,11 +20,14 @@ abstract class BaseActivity : AppCompatActivity() {
         val theme = prefs.getStringNotNull("app_theme", "system")
         SettingsUtils.setTheme(theme)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            DynamicColors.applyToActivityIfAvailable(this)
-        }
+        ThemeUtils.apply(this)
 
         super.onCreate(savedInstanceState)
+    }
+
+    override fun onContentChanged() {
+        super.onContentChanged()
+        ThemeUtils.applyBackground(this)
     }
 
     protected fun setupToolbar() {

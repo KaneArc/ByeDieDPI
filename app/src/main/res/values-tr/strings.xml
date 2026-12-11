@@ -339,4 +339,71 @@
     <string name="youtube_ws_window">Başlangıç TCP penceresini sınırla (yaklaşık)</string>
     <string name="youtube_ws_window_summary">googlevideo.com bağlantılarının SYN paketinde küçük pencere. zapret2 wssize değildir: Android uygulaması paketleri değiştiremez. Veri akmaya başlayınca pencere hızla büyür</string>
     <string name="youtube_ws_window_needs_dns">Gelişmiş DNS açık olmalı (VPN modu): googlevideo.com adresleri DNS yanıtlarından alınır</string>
+
+    <!-- Upstream proxies -->
+    <string name="proxy_category">Harici proxy\'ler</string>
+    <string name="proxy_setting">Uygulamalar ve alan adları için proxy</string>
+    <string name="proxy_summary">Etkin profil: %d. Yalnızca VPN modu</string>
+    <string name="proxy_add">Proxy ekle</string>
+    <string name="proxy_add_summary">HTTP, HTTPS veya SOCKS5</string>
+    <string name="proxy_empty">Henüz proxy yok. Bir profil ekleyin, sonra ondan geçecek uygulamaları ve alan adlarını seçin</string>
+    <string name="proxy_details">%1$s · %2$s · uygulama: %3$d · alan adı: %4$d</string>
+    <string name="proxy_edit">Düzenle</string>
+    <string name="proxy_apps">Uygulamalar</string>
+    <string name="proxy_domains">Alan adları</string>
+    <string name="proxy_test">Bağlantıyı test et</string>
+    <string name="proxy_delete">Sil</string>
+    <string name="proxy_name">Ad</string>
+    <string name="proxy_host">Sunucu adresi</string>
+    <string name="proxy_port">Port</string>
+    <string name="proxy_username">Kullanıcı adı (isteğe bağlı)</string>
+    <string name="proxy_password">Parola</string>
+    <string name="proxy_via_byedpi">Proxy\'ye ByeDPI üzerinden bağlan</string>
+    <string name="proxy_invalid">Geçersiz adres veya port</string>
+    <string name="proxy_testing">Test ediliyor…</string>
+    <string name="proxy_test_ok">Proxy çalışıyor (%d ms)</string>
+    <string name="proxy_test_failed">Hata: %s</string>
+    <string name="proxy_domains_hint">example.com, her satıra bir tane</string>
+    <string name="proxy_domains_summary">Alan adı ve tüm alt alan adları. Gelişmiş DNS açık olmalı</string>
+    <string name="proxy_apps_hint">Seçilen uygulamaların trafiği bu proxy üzerinden geçer. Yalnızca TCP: bu uygulamaların UDP ve IPv6 trafiği engellenir, böylece proxy atlanamaz. Proxy çalışmazsa bağlantı kurulmaz</string>
+
+    <!-- Themes and backup -->
+    <string name="theme_style">Tema stili</string>
+    <string name="theme_style_default">Varsayılan</string>
+    <string name="theme_style_amoled">AMOLED (siyah, karanlık modda)</string>
+    <string name="theme_accent">Vurgu rengi</string>
+    <string name="theme_accent_default">Varsayılan</string>
+    <string name="theme_accent_red">Kırmızı</string>
+    <string name="theme_accent_green">Yeşil</string>
+    <string name="theme_accent_orange">Turuncu</string>
+    <string name="theme_accent_purple">Mor</string>
+    <string name="theme_accent_teal">Turkuaz</string>
+    <string name="theme_accent_pink">Pembe</string>
+    <string name="theme_accent_slate">Arduvaz</string>
+    <string name="theme_accent_picture">Resmime göre</string>
+    <string name="theme_background">Özel arka plan resmi</string>
+    <string name="theme_background_set">Resim seçildi</string>
+    <string name="theme_background_none">Seçilmedi</string>
+    <string name="theme_background_choose">Resim seç</string>
+    <string name="theme_background_remove">Resmi kaldır</string>
+    <string name="theme_background_failed">Resim yüklenemedi</string>
+    <string name="theme_background_dim">Arka plan karartma (%)</string>
+    <string name="backup_proxies">Proxy\'ler (parolasız)</string>
+
+    <!-- Telegram WS proxy -->
+    <string name="tg_ws_category">Telegram WS proxy</string>
+    <string name="tg_ws_enable">Telegram proxy (WebSocket)</string>
+    <string name="tg_ws_enable_summary">Yerel MTProto proxy: Telegram, kws*.web.telegram.org\'a WebSocket ile bağlanır. ByeDieDPI çalışırken etkindir</string>
+    <string name="tg_ws_port">Port</string>
+    <string name="tg_ws_dc_ips">DC adresleri (isteğe bağlı)</string>
+    <string name="tg_ws_dc_ips_hint">Biçim: 2:149.154.167.220, 4:149.154.167.220. Boş: yerleşik adresler, diğer DC\'ler adla bulunur</string>
+    <string name="tg_ws_via_byedpi">Telegram\'a ByeDPI üzerinden bağlan</string>
+    <string name="tg_ws_via_byedpi_summary">Telegram ile TLS el sıkışması DPI atlatma üzerinden geçer</string>
+    <string name="tg_ws_pool">Hazır bağlantılar (0-8)</string>
+    <string name="tg_ws_connect">Proxy\'yi Telegram\'a ekle</string>
+    <string name="tg_ws_connect_summary">127.0.0.1:%d. Önce ByeDieDPI\'yi başlatın</string>
+    <string name="tg_ws_secret_reset">Yeni gizli anahtar oluştur</string>
+    <string name="tg_ws_secret_reset_confirm">Eski bağlantı çalışmaz, proxy Telegram\'a yeniden eklenmelidir</string>
+    <string name="tg_ws_secret_reset_done">Yeni anahtar oluşturuldu. Proxy\'yi Telegram\'a yeniden ekleyin</string>
+    <string name="tg_ws_link_copied">Telegram bulunamadı, bağlantı kopyalandı</string>
 </resources>

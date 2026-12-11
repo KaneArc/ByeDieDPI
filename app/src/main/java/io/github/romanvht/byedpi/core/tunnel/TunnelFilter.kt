@@ -12,6 +12,9 @@ import android.util.Log
 import io.github.romanvht.byedpi.core.dns.DnsFilter
 import io.github.romanvht.byedpi.core.dns.DnsMessage
 import io.github.romanvht.byedpi.core.dns.DnsResolver
+import io.github.romanvht.byedpi.core.proxy.FakeIpTable
+import io.github.romanvht.byedpi.core.proxy.FakeTarget
+import io.github.romanvht.byedpi.core.proxy.ProxyRouter
 import io.github.romanvht.byedpi.data.DnsEngineConfig
 import java.io.Closeable
 import java.io.FileDescriptor
@@ -39,8 +42,18 @@ internal class TunnelFilter(
     proxyHost: String,
     proxyPort: Int,
     private val dropIpv6: Boolean,
+    private val router: ProxyRouter? = null,
+    private val fakeIps: FakeIpTable? = null,
 ) : Closeable {
-    private class Flow(var blocked: Boolean, var unknown: Boolean, var expires: Long)
+    private class Flow(
+        var blocked: Boolean,
+        var unknown: Boolean,
+        var expires: Long,
+        val proxyId: String? = null,
+        /** The owner is not known yet: the packet is dropped so the sender retransmits and the lookup is tried again. */
+        val hold: Boolean = false,
+        val misses: Int = 0,
+    )
 
     private class DnsRequest(
         val ipv6: Boolean,
@@ -59,7 +72,7 @@ internal class TunnelFilter(
     private val ownFd: FileDescriptor
 
     private val blockedUids = HashSet<Int>()
-    private val uidResolver = if (blockedPackages.isNotEmpty()) UidResolver(context) else null
+    private val uidResolver = if (blockedPackages.isNotEmpty() || router?.hasApps == true) UidResolver(context) else null
     private val flows = object : LinkedHashMap<Long, Flow>(512, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Long, Flow>?): Boolean = size > MAX_FLOWS
     }
@@ -88,7 +101,7 @@ internal class TunnelFilter(
 
         dnsEngine = dnsConfig?.let {
             val filter = DnsFilter(context, it.filtering)
-            DnsResolver(it, if (it.viaProxy) proxyHost else null, proxyPort, filter)
+            DnsResolver(it, if (it.viaProxy) proxyHost else null, proxyPort, filter, router, fakeIps)
         }
 
         val a = FileDescriptor()
@@ -132,6 +145,7 @@ internal class TunnelFilter(
         val polls = arrayOf(tunPoll, ownPoll)
         val buffer = ByteArray(BUFFER_SIZE)
         val info = PacketInfo()
+        val inbound = PacketInfo()
         val errorMask = OsConstants.POLLERR or OsConstants.POLLHUP or OsConstants.POLLNVAL
 
         try {
@@ -149,7 +163,7 @@ internal class TunnelFilter(
                     pump(tunFd, buffer) { len -> onTunPacket(buffer, len, info) }
                 }
                 if ((ownPoll.revents.toInt() and OsConstants.POLLIN) != 0) {
-                    pump(ownFd, buffer) { len -> writeTun(buffer, len) }
+                    pump(ownFd, buffer) { len -> onTunnelPacket(buffer, len, inbound) }
                 }
                 if ((ownPoll.revents.toInt() and errorMask) != 0) break
             }
@@ -183,7 +197,9 @@ internal class TunnelFilter(
             return
         }
 
-        if (blockedUids.isNotEmpty() && info.hasTransportHeader() && isBlocked(info, buf)) {
+        val flow = if (uidResolver != null && info.hasTransportHeader()) classify(info, buf) else null
+        if (flow != null && flow.hold) return
+        if (flow != null && flow.blocked) {
             reject(info, buf)
             return
         }
@@ -200,7 +216,47 @@ internal class TunnelFilter(
             }
         }
 
+        if (flow?.proxyId != null && sendThroughProxy(info, buf, len, flow.proxyId)) return
+
         toTunnel(buf, len)
+    }
+
+    /** Packets coming back from the tunnel: addresses that were faked for a proxied app get their real value back. */
+    private fun onTunnelPacket(buf: ByteArray, len: Int, info: PacketInfo) {
+        val table = fakeIps
+        if (table != null && info.parse(buf, len) && !info.ipv6 && info.isTcp && FakeIpTable.isFake(buf, info.srcOff)) {
+            val target = table.lookup(buf, info.srcOff)
+            if (target is FakeTarget.Address) PacketUtils.rewriteIpv4Address(buf, info, info.srcOff, target.ip)
+        }
+        writeTun(buf, len)
+    }
+
+    /**
+     * Apps with an upstream proxy: TCP goes to the proxy gateway under a fake destination address that
+     * identifies the real one, everything else is dropped so nothing bypasses the proxy.
+     * Returns true when the packet was handled.
+     */
+    private fun sendThroughProxy(info: PacketInfo, buf: ByteArray, len: Int, proxyId: String): Boolean {
+        val table = fakeIps ?: return false
+        if (info.ipv6 || !info.isTcp) {
+            reject(info, buf)
+            return true
+        }
+        if (FakeIpTable.isFake(buf, info.dstOff) || isLocalAddress(buf, info.dstOff)) return false
+        val fake = table.forAddress(buf.copyOfRange(info.dstOff, info.dstOff + 4), proxyId)
+        if (!PacketUtils.rewriteIpv4Address(buf, info, info.dstOff, fake)) {
+            reject(info, buf)
+            return true
+        }
+        toTunnel(buf, len)
+        return true
+    }
+
+    /** Loopback, private, link-local and multicast ranges are never sent through an upstream proxy. */
+    private fun isLocalAddress(buf: ByteArray, offset: Int): Boolean {
+        val a = buf[offset].toInt() and 0xFF
+        val b = buf[offset + 1].toInt() and 0xFF
+        return a == 10 || a == 127 || a >= 224 || (a == 192 && b == 168) || (a == 172 && b in 16..31) || (a == 169 && b == 254)
     }
 
     private fun isVirtualDns(info: PacketInfo, buf: ByteArray): Boolean {
@@ -209,26 +265,31 @@ internal class TunnelFilter(
         return true
     }
 
-    private fun isBlocked(info: PacketInfo, buf: ByteArray): Boolean {
-        val resolver = uidResolver ?: return false
+    /** Finds out whether the app that owns this connection is blocked or uses an upstream proxy. */
+    private fun classify(info: PacketInfo, buf: ByteArray): Flow? {
+        val resolver = uidResolver ?: return null
         val key = info.flowKey(buf)
         val now = SystemClock.elapsedRealtime()
         val timeout = if (info.isTcp) TCP_FLOW_MS else UDP_FLOW_MS
         val flow = flows[key]
         if (flow != null && flow.expires > now) {
             if (!flow.unknown) flow.expires = now + timeout
-            return flow.blocked
+            return flow
         }
 
-        val uid = resolver.find(info, buf)
+        // The lookup can miss for a moment right after the socket was created: try twice
+        val uid = resolver.find(info, buf).takeIf { it >= 0 } ?: resolver.find(info, buf)
         if (uid < 0) {
-            // Owner not found yet: let the packet through and look again shortly.
-            flows[key] = Flow(blocked = false, unknown = true, expires = now + UNKNOWN_FLOW_MS)
-            return false
+            // Owner unknown. Letting the packet through could send a blocked or proxied app's connection around
+            // the rules, so the first few packets are dropped: TCP retransmits and the lookup runs again.
+            // After that the connection is let through, so a device where the lookup never works keeps its network.
+            val misses = (flow?.misses ?: 0) + 1
+            return Flow(
+                blocked = false, unknown = true, expires = now + UNKNOWN_FLOW_MS,
+                hold = misses <= MAX_HELD_PACKETS, misses = misses,
+            ).also { flows[key] = it }
         }
-        val blocked = uid in blockedUids
-        flows[key] = Flow(blocked, false, now + timeout)
-        return blocked
+        return Flow(uid in blockedUids, false, now + timeout, router?.forUid(uid)?.id).also { flows[key] = it }
     }
 
     /** Fails the connection fast: TCP gets a reset, everything else is dropped. */
@@ -317,6 +378,7 @@ internal class TunnelFilter(
         private const val TCP_FLOW_MS = 300_000L
         private const val UDP_FLOW_MS = 60_000L
         private const val UNKNOWN_FLOW_MS = 1_000L
+        private const val MAX_HELD_PACKETS = 3
 
         /** Virtual DNS addresses handed to Android as the VPN DNS servers. */
         const val DNS_V4_TEXT = "10.10.10.2"

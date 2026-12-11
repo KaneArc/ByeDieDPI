@@ -26,6 +26,38 @@
             android:defaultValue="system" />
 
         <ListPreference
+            android:key="app_theme_style"
+            android:icon="@drawable/ic_palette"
+            android:title="@string/theme_style"
+            android:entries="@array/theme_styles"
+            android:entryValues="@array/theme_styles_entries"
+            android:summary="%s"
+            android:defaultValue="default" />
+
+        <ListPreference
+            android:key="app_accent"
+            android:icon="@drawable/ic_palette"
+            android:title="@string/theme_accent"
+            android:entries="@array/theme_accents"
+            android:entryValues="@array/theme_accents_entries"
+            android:summary="%s"
+            android:defaultValue="default" />
+
+        <Preference
+            android:key="app_background"
+            android:icon="@drawable/ic_palette"
+            android:title="@string/theme_background" />
+
+        <SeekBarPreference
+            android:key="app_background_dim"
+            android:icon="@drawable/ic_palette"
+            android:title="@string/theme_background_dim"
+            android:defaultValue="55"
+            android:max="90"
+            app:min="0"
+            app:showSeekBarValue="true" />
+
+        <ListPreference
             android:key="byedpi_mode"
             android:icon="@drawable/ic_vpn_key"
             android:title="@string/mode_setting"
@@ -81,6 +113,72 @@
                 android:name="pref_key"
                 android:value="blocked_apps" />
         </Preference>
+
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory
+        android:key="proxy_category"
+        android:title="@string/proxy_category">
+
+        <Preference
+            android:key="upstream_proxies"
+            android:icon="@drawable/ic_vpn_key"
+            android:title="@string/proxy_setting"
+            app:fragment="io.github.romanvht.byedpi.fragments.ProxyProfilesFragment" />
+
+    </androidx.preference.PreferenceCategory>
+
+    <androidx.preference.PreferenceCategory
+        android:key="tg_ws_category"
+        android:title="@string/tg_ws_category">
+
+        <SwitchPreference
+            android:key="tg_ws_enable"
+            android:icon="@drawable/ic_network"
+            android:title="@string/tg_ws_enable"
+            android:summary="@string/tg_ws_enable_summary"
+            android:defaultValue="false" />
+
+        <EditTextPreference
+            android:key="tg_ws_port"
+            android:dependency="tg_ws_enable"
+            android:title="@string/tg_ws_port"
+            android:inputType="number"
+            android:defaultValue="1082"
+            app:useSimpleSummaryProvider="true" />
+
+        <EditTextPreference
+            android:key="tg_ws_dc_ips"
+            android:dependency="tg_ws_enable"
+            android:title="@string/tg_ws_dc_ips"
+            android:dialogMessage="@string/tg_ws_dc_ips_hint"
+            android:defaultValue=""
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreference
+            android:key="tg_ws_via_byedpi"
+            android:dependency="tg_ws_enable"
+            android:title="@string/tg_ws_via_byedpi"
+            android:summary="@string/tg_ws_via_byedpi_summary"
+            android:defaultValue="true" />
+
+        <EditTextPreference
+            android:key="tg_ws_pool"
+            android:dependency="tg_ws_enable"
+            android:title="@string/tg_ws_pool"
+            android:inputType="number"
+            android:defaultValue="2"
+            app:useSimpleSummaryProvider="true" />
+
+        <Preference
+            android:key="tg_ws_connect"
+            android:dependency="tg_ws_enable"
+            android:title="@string/tg_ws_connect" />
+
+        <Preference
+            android:key="tg_ws_secret_reset"
+            android:dependency="tg_ws_enable"
+            android:title="@string/tg_ws_secret_reset" />
 
     </androidx.preference.PreferenceCategory>
 

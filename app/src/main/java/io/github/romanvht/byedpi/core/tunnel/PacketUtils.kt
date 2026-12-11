@@ -162,6 +162,22 @@ internal object PacketUtils {
         return fold(s)
     }
 
+    /**
+     * Replaces the address at [offset] (source or destination) of an IPv4 packet and fixes the IP header
+     * and TCP checksums. Returns false when the packet cannot be rewritten (IPv6, IP options, not TCP).
+     */
+    fun rewriteIpv4Address(buf: ByteArray, info: PacketInfo, offset: Int, address: ByteArray): Boolean {
+        if (info.ipv6 || info.ipHeaderLen != 20 || !info.isTcp || !info.hasTransportHeader()) return false
+        System.arraycopy(address, 0, buf, offset, 4)
+        put16(buf, 10, 0)
+        put16(buf, 10, checksum(buf, 0, 20))
+        val l4Len = info.length - info.l4
+        put16(buf, info.l4 + 16, 0)
+        // transportChecksum reads the addresses and the segment straight from the packet
+        put16(buf, info.l4 + 16, transportChecksum(buf, false, PROTO_TCP, l4Len))
+        return true
+    }
+
     /** UDP datagram from [src]:[srcPort] to [dst]:[dstPort]. */
     fun buildUdp(
         ipv6: Boolean,

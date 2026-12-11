@@ -1,118 +1,76 @@
 <div align="center">
-  <p>
-    <img src="https://github.com/romanvht/ByeDPIAndroid/raw/master/.github/images/app.svg" alt="Логотип ByeDPI" width="200" />
-  </p>
   <h1>ByeDieDPI Android</h1>
   <p>
     <a href="README.md">Русский</a> |
     English |
     <a href="README-tr.md">Türkçe</a>
   </p>
-  <p>
-    <a href="https://github.com/romanvht/ByeByeDPI/releases/latest"><img src="https://img.shields.io/github/v/release/romanvht/ByeByeDPI" alt="Latest Release" /></a>
-    <a href="https://github.com/romanvht/ByeByeDPI/releases"><img src="https://img.shields.io/github/downloads/romanvht/ByeByeDPI/total" alt="Downloads" /></a>
-    <a href="https://github.com/romanvht/ByeByeDPI/blob/master/LICENSE"><img src="https://img.shields.io/github/license/romanvht/ByeByeDPI" alt="License" /></a>
-    <a href="https://github.com/romanvht/ByeByeDPI"><img src="https://img.shields.io/github/languages/code-size/romanvht/ByeByeDPI" alt="GitHub code size in bytes"/></a>
-  </p>
 </div>
 
-An Android application that runs ByeDPI locally and redirects all traffic through it.
+ByeDieDPI is a fork of [ByeByeDPI](https://github.com/romanvht/ByeByeDPI). It runs [ByeDPI](https://github.com/hufrea/byedpi) locally and redirects traffic through it using Android's VPN mode, and adds DNS filtering, an app firewall, upstream proxies, a Telegram proxy and more.
 
-For stable operation, you may need to adjust the settings. More information about the available options can be found in the [ByeDPI documentation](https://github.com/hufrea/byedpi/blob/main/README.md).
+It is not a VPN service: it has no server of its own, does not encrypt your traffic and does not hide your IP address. Features you turn on that talk to a server of your choice (an upstream proxy, encrypted DNS, blocklist downloads, the Telegram WebSocket path) send traffic there.
 
-This application is not a VPN. It uses Android’s VPN mode to redirect traffic, but it does not send any data to a remote server. It does not encrypt your traffic or hide your IP address.
-
-The application has only one official website:
-https://byebyedpi.xyz
+For stable operation you may need to adjust the settings. See the [ByeDPI documentation](https://github.com/hufrea/byedpi/blob/main/README.md) for the available options.
 
 ---
 
-### Features
+### Features of the original app
 
-* Automatically starts the service when the device boots
+* Starts the service automatically when the device boots
 * Saves command-line parameter lists
 * Improved compatibility with Android TV/BOX devices
 * Per-app split tunneling
 * Settings import and export
 
+### Added in this fork
+
+**DNS** (VPN mode)
+* Built-in DNS engine with plain, DNS-over-TLS and DNS-over-HTTPS upstream servers, a primary and fallback servers, cache, timeout and a server speed test. Encrypted DNS can go through ByeDPI, so its handshake gets the DPI bypass.
+* Blocklists: 13 built-in lists plus your own URLs, hosts, domain, wildcard and AdBlock formats, automatic updates, CNAME-cloaking check. The most specific rule wins and changes apply without reconnecting.
+* Hosts editor: map, block or allow hosts, wildcards, import of hosts files.
+* Inactive while Android Private DNS is set to a host name, because the system then bypasses VPN DNS.
+
+**App firewall** (VPN mode): cut selected apps off from the internet. Blocked apps always go through the VPN, whatever the bypass list says, and IPv6 cannot be used to get around the block.
+
+**Upstream proxies** (VPN mode)
+* HTTP, HTTPS and SOCKS5 proxies with optional login, assigned per app and per domain, with a connection test. The proxy itself can be reached through ByeDPI.
+* If a proxy fails, the connection fails instead of going out directly. UDP and IPv6 of proxied apps are blocked so nothing goes around the proxy. Domain rules need the DNS engine.
+* Passwords are encrypted with the Android Keystore (Android 6+) and kept out of backups.
+
+**Telegram WebSocket proxy**: a local MTProto proxy that carries Telegram over TLS WebSockets to `kws*.web.telegram.org`. It runs while the service runs, in VPN and proxy mode, and is added to Telegram with one button. Certificates are always verified.
+
+**YouTube WS** (`googlevideo.com`): modes disabled, ws-fake, ws-disorder (default) and ws-disorder2, matched by domain rather than server IPs. The optional initial TCP window limit only approximates zapret2's packet-level `wssize`, which an Android app cannot do.
+
+**Themes**: AMOLED, accent colors (or one matched to your picture) and a custom background picture with adjustable dimming. The original themes are unchanged.
+
+**Compatibility and fixes**: settings can be exported and imported in both directions with the original ByeByeDPI. The strategy test now builds its arguments the same way a real run does, and applying a tested strategy switches the app to command mode.
+
+**Under the hood**: the proxy gateway and the Telegram engine are written in Rust (tokio, rustls) and loaded through JNI.
+
 ### Usage
 
 * Enable the corresponding option in the settings to use automatic startup.
 * It is recommended to connect to the VPN once in order to accept the permission request.
-* After that, the application will automatically start the service when the device boots, depending on the selected mode: VPN or Proxy.
-* Comprehensive community guide: [ByeDieDPI-Manual](https://byebyedpi.xyz)
+* After that, the application starts the service when the device boots, in the selected mode: VPN or Proxy.
+* The new features are in the settings. DNS, firewall and upstream proxies work in VPN mode.
+* Community guide for the original app: [ByeByeDPI guide](https://byebyedpi.xyz)
 
-### Building
+### License
 
-1. Clone the repository with its submodules:
+GPLv3, see [LICENSE](LICENSE). Third-party notices are in [NOTICE.md](NOTICE.md).
 
-```bash
-git clone --recurse-submodules
-```
+### References
 
-2. Run the build script from the repository root:
+**Based on**
+* [romanvht/ByeByeDPI](https://github.com/romanvht/ByeByeDPI), which is based on [dovecoteescapee/ByeDPIAndroid](https://github.com/dovecoteescapee/ByeDPIAndroid)
+* [hufrea/byedpi](https://github.com/hufrea/byedpi), the DPI bypass engine
+* [heiher/hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel), the tunnel to SOCKS5 bridge
 
-```bash
-./gradlew assembleRelease
-```
+**Ideas and formats** (no code copied)
+* [personalDNSfilter](https://github.com/IngoZenz/personaldnsfilter): DNS server and custom host rule syntax, list sources
+* [zapret2](https://github.com/bol-van/zapret2) and [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube): the `GooglevideoWS` profile
+* [Flowseal/tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy), [amurcanov/tg-ws-proxy-android](https://github.com/amurcanov/tg-ws-proxy-android) and [tg-ws-proxy-rs](https://crates.io/crates/tg-ws-proxy-rs): Telegram over WebSockets
+* [EwenLoy/ByeByeDPI-x-tg](https://github.com/EwenLoy/ByeByeDPI-x-tg): running ByeDPI and a Telegram WebSocket proxy side by side
 
-3. The APK will be located in:
-   `app/build/outputs/apk/release/`
-
-> Note: hev_socks5_tunnel cannot be built on Windows. You will need to use WSL.
-
-### Signing Certificate Hash
-
-SHA-256:
-`77:45:10:75:AC:EA:40:64:06:47:5D:74:D4:59:88:3A:49:A6:40:51:FA:F3:2E:42:F7:18:F3:F9:77:7A:8D:FB`
-
-### Dependencies
-
-* [ByeDPI](https://github.com/hufrea/byedpi)
-* [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel)
-
-### Acknowledgements
-
-* [hufrea](https://github.com/hufrea) — for [ByeDPI](https://github.com/hufrea/byedpi)
-* [dovecoteescapee](https://github.com/dovecoteescapee) — for the original implementation of [ByeDPIAndroid](https://github.com/dovecoteescapee/ByeDPIAndroid)
-
-## DNS filtering, hosts editor and app blocking
-
-These features work in VPN mode and are configured in Settings → "DNS and filtering" and "Block internet for apps".
-
-- **Advanced DNS** answers DNS queries inside the tunnel. Upstream servers can be plain DNS, DNS-over-TLS or DNS-over-HTTPS, with a primary server and ordered fallbacks. By default DoH/DoT connections go through the ByeDPI proxy, so their TLS handshake gets the same DPI bypass as other traffic.
-- **Blocklists** (hosts, domain, wildcard and `||domain^` formats) can be enabled, added by URL and updated automatically. The most specific rule wins, so `!sub.example.com` allows a host even when its parent domain is blocked.
-- **Hosts editor** manages custom rules in personalDNSfilter syntax (`>host ip`, `host`, `!host`, `*` wildcards) and imports hosts files. Rule and list changes apply live, without reconnecting.
-- **Block internet for apps** cuts the selected apps off while the VPN runs. Blocked apps are always routed into the VPN and never bypass it, whatever the bypass/only-selected app list says.
-
-When any of these is active, the VPN interface is read by a small packet filter (`core/tunnel/TunnelFilter.kt`) that hands everything it does not handle itself to hev-socks5-tunnel through a datagram socket pair. With none of the features enabled the original direct path is used.
-Android Private DNS in strict mode bypasses VPN DNS, so the DNS engine is inactive then (app blocking still works).
-
-## About this fork
-
-ByeDieDPI is a fork of [ByeByeDPI](https://github.com/romanvht/ByeByeDPI) by romanvht, built on [ByeDPI](https://github.com/hufrea/byedpi) and [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel). The application id is `app.byediedpi`, so it installs next to the original app. The Kotlin package name is unchanged on purpose: the native JNI symbols depend on it.
-
-## Building
-
-Local: `git submodule update --init --recursive`, then `./gradlew assembleDebug` (needs JDK 17, Android SDK, NDK and CMake 3.22.1).
-
-GitHub Actions (`.github/workflows/build.yml`) builds on every push and pull request, runs the unit tests and uploads the APKs as artifacts. Pushing a tag such as `v1.8.2` publishes a GitHub release. To get a signed release APK, add these repository secrets: `KEYSTORE_BASE64` (base64 of the keystore file), `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
-
-## YouTube WS (googlevideo.com)
-
-Inspired by the `GooglevideoWS` profile of zapret2 as used in Flowseal's zapret-discord-youtube. Settings → "YouTube WS".
-
-Modes: `disabled`, `ws-fake`, `ws-disorder` (default), `ws-disorder2`. When disabled, nothing is added and no native code is active.
-
-**What it does**
-- Adds a ByeDPI group in front of yours that only matches TLS on port 443 to `googlevideo.com` and its subdomains. ByeDPI matches the SNI, no server IPs are hardcoded.
-- `ws-disorder` cuts the ClientHello after byte 1 and at *middle of the second level domain minus 1* (`-d1 -d-11+se`), the zapret2 `multidisorder:pos=1,midsld-1`. `ws-fake` adds a fake part from four zero bytes. `ws-disorder2` uses a different cut (`-d1 -d0+sm`).
-- "Limit initial TCP window": the proxy sets `TCP_WINDOW_CLAMP` before connecting to addresses that the DNS engine resolved for googlevideo.com, so the SYN carries a small window (measured: 1152 bytes, scale 0 instead of 65495, scale 9).
-
-**What it is not**
-- zapret2's `wssize` rewrites TCP window and scale fields of packets on the wire (`wsize=1:scale=1`), with `wssize_first_retry` and `wssize_compensate` adjusting later packets. An unprivileged Android app cannot do that: hev-socks5-tunnel terminates the app's TCP, and the server-facing connection is an ordinary kernel socket of the proxy. The clamp only shapes the initial window; Linux receive autotuning raises it again as soon as data flows (measured: 1152 → 52416 → 65535 within the first ACKs). The window scale chosen for the SYN caps the connection at 64 KiB afterwards.
-- ByeDPI's `--disorder` is not zapret2's `multidisorder`, and `ip_id=zero` has no equivalent.
-- The exact parameters of upstream `ws-fake` and `ws-disorder2` could not be read, the cut points are this project's own choice.
-- The window limit needs Advanced DNS (VPN mode) to learn the addresses, so the first connection to an address resolved before the VPN started is not limited.
-
-Tests: `app/src/test/native/run.sh` (needs root, run in CI) checks the native hook on Linux; `YoutubeWsTest` checks the generated arguments.
+**Libraries**: [tokio](https://tokio.rs), [rustls](https://github.com/rustls/rustls), [webpki-roots](https://crates.io/crates/webpki-roots) and the [RustCrypto](https://github.com/RustCrypto) crates.

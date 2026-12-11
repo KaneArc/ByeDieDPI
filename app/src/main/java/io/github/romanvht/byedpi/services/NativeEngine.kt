@@ -23,13 +23,13 @@ import androidx.core.content.ContextCompat
 import io.github.romanvht.byedpi.core.ByeDpiProxyCmdPreferences
 import io.github.romanvht.byedpi.core.ByeDpiProxyPreferences
 import io.github.romanvht.byedpi.core.ByeDpiProxyUIPreferences
-import io.github.romanvht.byedpi.core.YoutubeWs
+import io.github.romanvht.byedpi.core.EngineArguments
 import io.github.romanvht.byedpi.data.Configuration
 import io.github.romanvht.byedpi.data.Mode
 import io.github.romanvht.byedpi.data.PrivateDnsState
-import io.github.romanvht.byedpi.data.YoutubeWsMode
 import io.github.romanvht.byedpi.data.START_ACTION
 import io.github.romanvht.byedpi.utility.*
+import com.google.gson.Gson
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
@@ -54,16 +54,16 @@ internal class NativeEngine(
             }
             val (defaultHost, defaultPort) = preferences.getProxyIpAndPort()
             val (host, port) = args.toList().checkIpAndPortInArgs()
-            val wsMode = preferences.getYoutubeWsMode()
-            val wsFake = if (wsMode == YoutubeWsMode.WsFake) YoutubeWs.fakeFile(context).absolutePath else null
             return Configuration(
-                YoutubeWs.inject(args.toList(), wsMode, wsFake), host ?: defaultHost, (port ?: defaultPort).toInt(),
+                EngineArguments.finalize(context, preferences, args.toList()), host ?: defaultHost, (port ?: defaultPort).toInt(),
                 dns = if (PrivateDnsUtils.getState(context) is PrivateDnsState.Configured) ""
                     else preferences.getStringNotNull("dns_ip", "1.1.1.1"),
                 ipv6 = preferences.getBoolean("ipv6_enable", false),
                 appListType = preferences.getStringNotNull("applist_type", "disable"),
                 apps = preferences.getSelectedApps(),
                 blockedApps = preferences.getBlockedApps(),
+                proxyRoutes = ProxyUtils.getRoutes(context, preferences),
+                tgWs = TgWsUtils.getConfig(preferences),
                 dnsEngine = preferences.getDnsEngineConfig(context),
             )
         }
@@ -220,6 +220,8 @@ internal class NativeEngine(
                 putStringArray(EngineProtocol.APPS, configuration.apps.toTypedArray())
                 putStringArray(EngineProtocol.BLOCKED_APPS, configuration.blockedApps.toTypedArray())
                 configuration.dnsEngine?.let { putBundle(EngineProtocol.DNS_ENGINE, it.toBundle()) }
+                if (configuration.proxyRoutes.isNotEmpty()) putString(EngineProtocol.PROXY_ROUTES, Gson().toJson(configuration.proxyRoutes))
+                configuration.tgWs?.let { putString(EngineProtocol.TG_WS, Gson().toJson(it)) }
             })
         }
         awaitStarted()

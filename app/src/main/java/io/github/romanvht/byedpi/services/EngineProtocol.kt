@@ -28,6 +28,8 @@ internal object EngineProtocol {
     const val APPS = "apps"
     const val BLOCKED_APPS = "blocked_apps"
     const val DNS_ENGINE = "dns_engine"
+    const val PROXY_ROUTES = "proxy_routes"
+    const val TG_WS = "tg_ws"
     const val PID = "pid"
     const val STATE = "state"
     const val ERROR = "error"

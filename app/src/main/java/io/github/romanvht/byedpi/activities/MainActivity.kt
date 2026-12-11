@@ -508,7 +508,10 @@ class MainActivity : BaseActivity() {
     }
 
     private fun applyStrategy(commandText: String) {
-        getPreferences().edit { putString("byedpi_cmd_args", commandText) }
+        getPreferences().edit {
+            putString("byedpi_cmd_args", commandText)
+            putBoolean("byedpi_enable_cmd_settings", true)
+        }
 
         updateStrategyButton()
 

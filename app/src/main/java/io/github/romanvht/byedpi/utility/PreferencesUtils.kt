@@ -130,3 +130,5 @@ fun SharedPreferences.getDnsEngineConfig(context: Context): DnsEngineConfig? {
 
 fun SharedPreferences.getYoutubeWsMode(): YoutubeWsMode =
     YoutubeWsMode.fromValue(this.getString("youtube_ws_mode", null))
+
+fun Context.getProxyProfileCount(): Int = ProxyUtils.getProfiles(this).count { it.enabled }

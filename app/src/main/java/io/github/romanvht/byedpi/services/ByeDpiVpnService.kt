@@ -114,7 +114,7 @@ class ByeDpiVpnService : VpnService() {
 
         // Blocked apps must not escape through IPv6, so it is routed into the tunnel whenever apps are blocked.
         // The packet filter drops it again when the user keeps IPv6 disabled.
-        if (configuration.ipv6 || configuration.blockedApps.isNotEmpty()) {
+        if (configuration.capturesIpv6) {
             builder.addAddress("fd00::1", 128)
                 .addRoute("::", 0)
         }
@@ -133,7 +133,7 @@ class ByeDpiVpnService : VpnService() {
 
         // Apps that are blocked have to enter the VPN to be blocked: they are never bypassed
         // and are added to the allowed list when only selected apps use the VPN.
-        val blocked = configuration.blockedApps.filter { it != applicationContext.packageName }
+        val blocked = configuration.appsInVpn.filter { it != applicationContext.packageName }
 
         when (configuration.appListType) {
             "blacklist" -> {

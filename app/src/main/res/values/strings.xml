@@ -339,4 +339,71 @@
     <string name="youtube_ws_window">Ограничить начальное TCP-окно (приближение)</string>
     <string name="youtube_ws_window_summary">Малое окно в SYN для соединений с googlevideo.com. Это не wssize из zapret2: приложение Android не может менять пакеты. Окно быстро растёт, когда идут данные</string>
     <string name="youtube_ws_window_needs_dns">Нужен включённый расширенный DNS (режим VPN): адреса googlevideo.com берутся из ответов DNS</string>
+
+    <!-- Upstream proxies -->
+    <string name="proxy_category">Внешние прокси</string>
+    <string name="proxy_setting">Прокси для приложений и доменов</string>
+    <string name="proxy_summary">Включено профилей: %d. Только режим VPN</string>
+    <string name="proxy_add">Добавить прокси</string>
+    <string name="proxy_add_summary">HTTP, HTTPS или SOCKS5</string>
+    <string name="proxy_empty">Прокси пока нет. Добавьте профиль, затем выберите приложения и домены, которые пойдут через него</string>
+    <string name="proxy_details">%1$s · %2$s · приложений: %3$d · доменов: %4$d</string>
+    <string name="proxy_edit">Изменить</string>
+    <string name="proxy_apps">Приложения</string>
+    <string name="proxy_domains">Домены</string>
+    <string name="proxy_test">Проверить подключение</string>
+    <string name="proxy_delete">Удалить</string>
+    <string name="proxy_name">Название</string>
+    <string name="proxy_host">Адрес сервера</string>
+    <string name="proxy_port">Порт</string>
+    <string name="proxy_username">Логин (необязательно)</string>
+    <string name="proxy_password">Пароль</string>
+    <string name="proxy_via_byedpi">Подключаться к прокси через ByeDPI</string>
+    <string name="proxy_invalid">Неверный адрес или порт</string>
+    <string name="proxy_testing">Проверка…</string>
+    <string name="proxy_test_ok">Прокси отвечает (%d мс)</string>
+    <string name="proxy_test_failed">Ошибка: %s</string>
+    <string name="proxy_domains_hint">example.com, по одному в строке</string>
+    <string name="proxy_domains_summary">Домен и все его поддомены. Нужен включённый расширенный DNS</string>
+    <string name="proxy_apps_hint">Трафик выбранных приложений идёт через этот прокси. Только TCP: UDP и IPv6 этих приложений блокируются, чтобы трафик не обходил прокси. Если прокси недоступен, соединение не устанавливается</string>
+
+    <!-- Themes and backup -->
+    <string name="theme_style">Стиль темы</string>
+    <string name="theme_style_default">Обычный</string>
+    <string name="theme_style_amoled">AMOLED (чёрный, в тёмной теме)</string>
+    <string name="theme_accent">Цвет акцента</string>
+    <string name="theme_accent_default">По умолчанию</string>
+    <string name="theme_accent_red">Красный</string>
+    <string name="theme_accent_green">Зелёный</string>
+    <string name="theme_accent_orange">Оранжевый</string>
+    <string name="theme_accent_purple">Фиолетовый</string>
+    <string name="theme_accent_teal">Бирюзовый</string>
+    <string name="theme_accent_pink">Розовый</string>
+    <string name="theme_accent_slate">Сланцевый</string>
+    <string name="theme_accent_picture">По картинке</string>
+    <string name="theme_background">Своя картинка на фоне</string>
+    <string name="theme_background_set">Картинка выбрана</string>
+    <string name="theme_background_none">Не выбрана</string>
+    <string name="theme_background_choose">Выбрать картинку</string>
+    <string name="theme_background_remove">Убрать картинку</string>
+    <string name="theme_background_failed">Не удалось загрузить картинку</string>
+    <string name="theme_background_dim">Затемнение фона (%)</string>
+    <string name="backup_proxies">Прокси (без паролей)</string>
+
+    <!-- Telegram WS proxy -->
+    <string name="tg_ws_category">Telegram WS прокси</string>
+    <string name="tg_ws_enable">Прокси для Telegram (WebSocket)</string>
+    <string name="tg_ws_enable_summary">Локальный MTProto-прокси: Telegram ходит через WebSocket к kws*.web.telegram.org. Работает, пока запущен ByeDieDPI</string>
+    <string name="tg_ws_port">Порт</string>
+    <string name="tg_ws_dc_ips">Адреса DC (необязательно)</string>
+    <string name="tg_ws_dc_ips_hint">Формат: 2:149.154.167.220, 4:149.154.167.220. Пусто: адреса по умолчанию, остальные DC ищутся по имени</string>
+    <string name="tg_ws_via_byedpi">Подключаться к Telegram через ByeDPI</string>
+    <string name="tg_ws_via_byedpi_summary">TLS-рукопожатие с Telegram проходит через обход DPI</string>
+    <string name="tg_ws_pool">Готовые соединения (0-8)</string>
+    <string name="tg_ws_connect">Добавить прокси в Telegram</string>
+    <string name="tg_ws_connect_summary">127.0.0.1:%d. Сначала запустите ByeDieDPI</string>
+    <string name="tg_ws_secret_reset">Создать новый секрет</string>
+    <string name="tg_ws_secret_reset_confirm">Старая ссылка перестанет работать, прокси придётся добавить в Telegram заново</string>
+    <string name="tg_ws_secret_reset_done">Новый секрет создан. Добавьте прокси в Telegram заново</string>
+    <string name="tg_ws_link_copied">Telegram не найден, ссылка скопирована</string>
 </resources>

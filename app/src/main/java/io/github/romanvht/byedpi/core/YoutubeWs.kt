@@ -54,6 +54,7 @@ object YoutubeWs {
     /** Puts the group right after the program name so it is tried before the user's groups. */
     fun inject(args: List<String>, mode: YoutubeWsMode, fakeFilePath: String? = null): List<String> {
         if (mode == YoutubeWsMode.Disabled || args.isEmpty()) return args
+        if (args.contains("-H:$DOMAIN")) return args
         return listOf(args.first()) + groupArgs(mode, fakeFilePath) + args.drop(1)
     }
 }

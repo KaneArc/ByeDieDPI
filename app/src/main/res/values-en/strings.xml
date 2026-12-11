@@ -339,4 +339,71 @@
     <string name="youtube_ws_window">Limit initial TCP window (approximation)</string>
     <string name="youtube_ws_window_summary">Small window in the SYN of connections to googlevideo.com. Not zapret2 wssize: an Android app cannot rewrite packets. The window grows quickly once data flows</string>
     <string name="youtube_ws_window_needs_dns">Needs Advanced DNS turned on (VPN mode): googlevideo.com addresses come from DNS answers</string>
+
+    <!-- Upstream proxies -->
+    <string name="proxy_category">Upstream proxies</string>
+    <string name="proxy_setting">Proxies for apps and domains</string>
+    <string name="proxy_summary">Enabled profiles: %d. VPN mode only</string>
+    <string name="proxy_add">Add proxy</string>
+    <string name="proxy_add_summary">HTTP, HTTPS or SOCKS5</string>
+    <string name="proxy_empty">No proxies yet. Add a profile, then choose the apps and domains that go through it</string>
+    <string name="proxy_details">%1$s · %2$s · apps: %3$d · domains: %4$d</string>
+    <string name="proxy_edit">Edit</string>
+    <string name="proxy_apps">Apps</string>
+    <string name="proxy_domains">Domains</string>
+    <string name="proxy_test">Test connection</string>
+    <string name="proxy_delete">Delete</string>
+    <string name="proxy_name">Name</string>
+    <string name="proxy_host">Server address</string>
+    <string name="proxy_port">Port</string>
+    <string name="proxy_username">Username (optional)</string>
+    <string name="proxy_password">Password</string>
+    <string name="proxy_via_byedpi">Reach the proxy through ByeDPI</string>
+    <string name="proxy_invalid">Invalid address or port</string>
+    <string name="proxy_testing">Testing…</string>
+    <string name="proxy_test_ok">Proxy works (%d ms)</string>
+    <string name="proxy_test_failed">Failed: %s</string>
+    <string name="proxy_domains_hint">example.com, one per line</string>
+    <string name="proxy_domains_summary">The domain and all its subdomains. Needs Advanced DNS turned on</string>
+    <string name="proxy_apps_hint">Selected apps send their traffic through this proxy. TCP only: UDP and IPv6 of these apps are blocked so nothing goes around the proxy. If the proxy fails, the connection fails</string>
+
+    <!-- Themes and backup -->
+    <string name="theme_style">Theme style</string>
+    <string name="theme_style_default">Default</string>
+    <string name="theme_style_amoled">AMOLED (black, in dark mode)</string>
+    <string name="theme_accent">Accent color</string>
+    <string name="theme_accent_default">Default</string>
+    <string name="theme_accent_red">Red</string>
+    <string name="theme_accent_green">Green</string>
+    <string name="theme_accent_orange">Orange</string>
+    <string name="theme_accent_purple">Purple</string>
+    <string name="theme_accent_teal">Teal</string>
+    <string name="theme_accent_pink">Pink</string>
+    <string name="theme_accent_slate">Slate</string>
+    <string name="theme_accent_picture">From my picture</string>
+    <string name="theme_background">Custom background picture</string>
+    <string name="theme_background_set">Picture set</string>
+    <string name="theme_background_none">Not set</string>
+    <string name="theme_background_choose">Choose a picture</string>
+    <string name="theme_background_remove">Remove the picture</string>
+    <string name="theme_background_failed">Could not load the picture</string>
+    <string name="theme_background_dim">Background dimming (%)</string>
+    <string name="backup_proxies">Proxies (without passwords)</string>
+
+    <!-- Telegram WS proxy -->
+    <string name="tg_ws_category">Telegram WS proxy</string>
+    <string name="tg_ws_enable">Telegram proxy (WebSocket)</string>
+    <string name="tg_ws_enable_summary">Local MTProto proxy: Telegram goes over WebSocket to kws*.web.telegram.org. Works while ByeDieDPI is running</string>
+    <string name="tg_ws_port">Port</string>
+    <string name="tg_ws_dc_ips">DC addresses (optional)</string>
+    <string name="tg_ws_dc_ips_hint">Format: 2:149.154.167.220, 4:149.154.167.220. Empty: built-in addresses, other DCs are found by name</string>
+    <string name="tg_ws_via_byedpi">Reach Telegram through ByeDPI</string>
+    <string name="tg_ws_via_byedpi_summary">The TLS handshake with Telegram goes through the DPI bypass</string>
+    <string name="tg_ws_pool">Warm connections (0-8)</string>
+    <string name="tg_ws_connect">Add the proxy to Telegram</string>
+    <string name="tg_ws_connect_summary">127.0.0.1:%d. Start ByeDieDPI first</string>
+    <string name="tg_ws_secret_reset">Generate a new secret</string>
+    <string name="tg_ws_secret_reset_confirm">The old link stops working, the proxy has to be added to Telegram again</string>
+    <string name="tg_ws_secret_reset_done">New secret created. Add the proxy to Telegram again</string>
+    <string name="tg_ws_link_copied">Telegram not found, the link was copied</string>
 </resources>

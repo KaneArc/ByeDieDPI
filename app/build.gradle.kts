@@ -127,6 +127,30 @@ tasks.register<Exec>("runNdkBuild") {
     println("Command: $commandLine")
 }
 
+// Rust networking library (upstream proxy gateway, Telegram WS engine). Needs Rust, the Android targets and cargo-ndk:
+//   rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+//   cargo install cargo-ndk
+// Pass -PskipRust when libbyedie_net.so is already in src/main/jniLibs.
+val rustDir = rootProject.file("native/byedie-net")
+tasks.register<Exec>("runCargoNdk") {
+    group = "build"
+    onlyIf { !project.hasProperty("skipRust") }
+    workingDir = rustDir
+    environment("ANDROID_NDK_HOME", android.ndkDirectory.absolutePath)
+
+    val cargoArgs = mutableListOf("ndk")
+    abis.sorted().forEach { cargoArgs += listOf("-t", it) }
+    cargoArgs += listOf("--platform", android.defaultConfig.minSdk.toString(), "-o", file("src/main/jniLibs").absolutePath, "build", "--release")
+    if (rustDir.resolve("Cargo.lock").exists()) cargoArgs += "--locked"
+    executable = "cargo"
+    setArgs(cargoArgs)
+
+    inputs.dir(rustDir.resolve("src"))
+    inputs.file(rustDir.resolve("Cargo.toml"))
+    inputs.dir(rustDir.resolve(".cargo"))
+    outputs.files(abis.map { file("src/main/jniLibs/$it/libbyedie_net.so") })
+}
+
 tasks.preBuild {
-    dependsOn("runNdkBuild")
+    dependsOn("runNdkBuild", "runCargoNdk")
 }

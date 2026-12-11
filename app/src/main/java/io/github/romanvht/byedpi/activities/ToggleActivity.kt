@@ -118,7 +118,10 @@ class ToggleActivity : Activity() {
     private fun updateStrategy(strategy: String?): Boolean {
         val current = prefs.getCmdArgs()
         if (strategy != null && strategy != current) {
-            prefs.edit(commit = true) { putString("byedpi_cmd_args", strategy) }
+            prefs.edit(commit = true) {
+                putString("byedpi_cmd_args", strategy)
+                putBoolean("byedpi_enable_cmd_settings", true)
+            }
             Log.i(TAG, "Strategy updated to: $strategy")
             return true
         }

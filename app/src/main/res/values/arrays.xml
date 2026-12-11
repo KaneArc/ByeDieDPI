@@ -97,4 +97,35 @@
         <item>ws-disorder</item>
         <item>ws-disorder2</item>
     </string-array>
+
+    <string-array name="theme_styles">
+        <item>@string/theme_style_default</item>
+        <item>@string/theme_style_amoled</item>
+    </string-array>
+    <string-array name="theme_styles_entries">
+        <item>default</item>
+        <item>amoled</item>
+    </string-array>
+    <string-array name="theme_accents">
+        <item>@string/theme_accent_default</item>
+        <item>@string/theme_accent_red</item>
+        <item>@string/theme_accent_green</item>
+        <item>@string/theme_accent_orange</item>
+        <item>@string/theme_accent_purple</item>
+        <item>@string/theme_accent_teal</item>
+        <item>@string/theme_accent_pink</item>
+        <item>@string/theme_accent_slate</item>
+        <item>@string/theme_accent_picture</item>
+    </string-array>
+    <string-array name="theme_accents_entries">
+        <item>default</item>
+        <item>red</item>
+        <item>green</item>
+        <item>orange</item>
+        <item>purple</item>
+        <item>teal</item>
+        <item>pink</item>
+        <item>slate</item>
+        <item>from_picture</item>
+    </string-array>
 </resources>

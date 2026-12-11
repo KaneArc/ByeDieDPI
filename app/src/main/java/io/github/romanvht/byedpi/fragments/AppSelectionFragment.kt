@@ -16,6 +16,7 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import io.github.romanvht.byedpi.R
+import io.github.romanvht.byedpi.data.UpstreamProxy
 import io.github.romanvht.byedpi.adapters.AppSelectionAdapter
 import io.github.romanvht.byedpi.data.AppInfo
 import kotlinx.coroutines.Dispatchers
@@ -52,9 +53,14 @@ class AppSelectionFragment : Fragment() {
         searchView = view.findViewById(R.id.searchView)
         progressBar = view.findViewById(R.id.progressBar)
 
-        if (prefKey == BLOCKED_APPS_KEY) {
+        val hint = when {
+            prefKey == BLOCKED_APPS_KEY -> R.string.blocked_apps_hint
+            prefKey.startsWith(UpstreamProxy.APPS_KEY_PREFIX) -> R.string.proxy_apps_hint
+            else -> null
+        }
+        if (hint != null) {
             view.findViewById<TextView>(R.id.hint).apply {
-                setText(R.string.blocked_apps_hint)
+                setText(hint)
                 visibility = View.VISIBLE
             }
         }

@@ -37,4 +37,78 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
     </style>
+
+    <!-- Accent colors. Chosen in settings and applied on top of the base theme. -->
+    <style name="ThemeOverlay.ByeDie.Accent.Red" parent="">
+        <item name="colorPrimary">#D32F2F</item>
+        <item name="colorPrimaryVariant">#9A0007</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#D32F2F</item>
+        <item name="colorSecondaryVariant">#9A0007</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="android:statusBarColor">#9A0007</item>
+    </style>
+
+    <style name="ThemeOverlay.ByeDie.Accent.Green" parent="">
+        <item name="colorPrimary">#2E7D32</item>
+        <item name="colorPrimaryVariant">#005005</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#2E7D32</item>
+        <item name="colorSecondaryVariant">#005005</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="android:statusBarColor">#005005</item>
+    </style>
+
+    <style name="ThemeOverlay.ByeDie.Accent.Orange" parent="">
+        <item name="colorPrimary">#E65100</item>
+        <item name="colorPrimaryVariant">#AC1900</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#E65100</item>
+        <item name="colorSecondaryVariant">#AC1900</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="android:statusBarColor">#AC1900</item>
+    </style>
+
+    <style name="ThemeOverlay.ByeDie.Accent.Purple" parent="">
+        <item name="colorPrimary">#7B1FA2</item>
+        <item name="colorPrimaryVariant">#4A0072</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#7B1FA2</item>
+        <item name="colorSecondaryVariant">#4A0072</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="android:statusBarColor">#4A0072</item>
+    </style>
+
+    <style name="ThemeOverlay.ByeDie.Accent.Teal" parent="">
+        <item name="colorPrimary">#00796B</item>
+        <item name="colorPrimaryVariant">#004D40</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#00796B</item>
+        <item name="colorSecondaryVariant">#004D40</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="android:statusBarColor">#004D40</item>
+    </style>
+
+    <style name="ThemeOverlay.ByeDie.Accent.Pink" parent="">
+        <item name="colorPrimary">#C2185B</item>
+        <item name="colorPrimaryVariant">#88003A</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#C2185B</item>
+        <item name="colorSecondaryVariant">#88003A</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="android:statusBarColor">#88003A</item>
+    </style>
+
+    <style name="ThemeOverlay.ByeDie.Accent.Slate" parent="">
+        <item name="colorPrimary">#546E7A</item>
+        <item name="colorPrimaryVariant">#29434E</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#546E7A</item>
+        <item name="colorSecondaryVariant">#29434E</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="android:statusBarColor">#29434E</item>
+    </style>
+
+    <!-- AMOLED: pure black backgrounds. Only has an effect in dark mode, see values-night. -->
+    <style name="ThemeOverlay.ByeDie.Amoled" parent="" />
 </resources>

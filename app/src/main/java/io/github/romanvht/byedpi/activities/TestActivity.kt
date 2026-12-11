@@ -180,7 +180,10 @@ class TestActivity : BaseActivity() {
     private fun addToHistory(command: String) {
         if (isTesting) return
 
-        prefs.edit(commit = true) { putString("byedpi_cmd_args", command) }
+        prefs.edit(commit = true) {
+            putString("byedpi_cmd_args", command)
+            putBoolean("byedpi_enable_cmd_settings", true)
+        }
         lifecycleScope.launch(Dispatchers.IO) {
             cmdHistoryUtils.addCommand(command)
 

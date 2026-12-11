@@ -3,6 +3,8 @@ package io.github.romanvht.byedpi.core.dns
 import android.os.SystemClock
 import android.util.Log
 import io.github.romanvht.byedpi.core.WsWindow
+import io.github.romanvht.byedpi.core.proxy.FakeIpTable
+import io.github.romanvht.byedpi.core.proxy.ProxyRouter
 import io.github.romanvht.byedpi.core.YoutubeWs
 import io.github.romanvht.byedpi.data.DnsEngineConfig
 import java.io.Closeable
@@ -18,6 +20,8 @@ internal class DnsResolver(
     proxyHost: String?,
     proxyPort: Int,
     private val filter: DnsFilter?,
+    private val router: ProxyRouter? = null,
+    private val fakeIps: FakeIpTable? = null,
 ) : Closeable {
     private class CacheEntry(val response: ByteArray, val storedAt: Long, val ttl: Long)
 
@@ -37,6 +41,13 @@ internal class DnsResolver(
             DnsVerdict.Block -> return DnsMessage.blocked(query, q, config.blockMode == DnsEngineConfig.BlockMode.NxDomain)
             is DnsVerdict.Mapped -> return DnsMessage.mapped(query, q, verdict.address)
             else -> {}
+        }
+
+        // Domains with an upstream proxy get a fake address, the proxy resolves the real one. Other record
+        // types get an empty answer so a client can not learn the real address and go around the proxy.
+        val proxy = router?.forDomain(q.name)
+        if (proxy != null && fakeIps != null) {
+            return DnsMessage.mapped(query, q, fakeIps.forDomain(q.name, proxy.id))
         }
 
         val key = "${q.name}/${q.type}/${q.dnsClass}"

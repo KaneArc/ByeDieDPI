@@ -339,4 +339,71 @@
     <string name="youtube_ws_window">Бастапқы TCP терезесін шектеу (жуықтау)</string>
     <string name="youtube_ws_window_summary">googlevideo.com қосылымдарының SYN пакетіндегі кіші терезе. Бұл zapret2 wssize емес: Android қолданбасы пакеттерді өзгерте алмайды. Деректер келе бастағанда терезе тез өседі</string>
     <string name="youtube_ws_window_needs_dns">Кеңейтілген DNS қосулы болуы керек (VPN режимі): googlevideo.com мекенжайлары DNS жауаптарынан алынады</string>
+
+    <!-- Upstream proxies -->
+    <string name="proxy_category">Сыртқы прокси</string>
+    <string name="proxy_setting">Қолданбалар мен домендер үшін прокси</string>
+    <string name="proxy_summary">Қосылған профиль: %d. Тек VPN режимі</string>
+    <string name="proxy_add">Прокси қосу</string>
+    <string name="proxy_add_summary">HTTP, HTTPS немесе SOCKS5</string>
+    <string name="proxy_empty">Прокси әлі жоқ. Профиль қосып, содан кейін ол арқылы өтетін қолданбалар мен домендерді таңдаңыз</string>
+    <string name="proxy_details">%1$s · %2$s · қолданба: %3$d · домен: %4$d</string>
+    <string name="proxy_edit">Өзгерту</string>
+    <string name="proxy_apps">Қолданбалар</string>
+    <string name="proxy_domains">Домендер</string>
+    <string name="proxy_test">Қосылымды тексеру</string>
+    <string name="proxy_delete">Жою</string>
+    <string name="proxy_name">Атауы</string>
+    <string name="proxy_host">Сервер мекенжайы</string>
+    <string name="proxy_port">Порт</string>
+    <string name="proxy_username">Логин (міндетті емес)</string>
+    <string name="proxy_password">Құпиясөз</string>
+    <string name="proxy_via_byedpi">Проксиге ByeDPI арқылы қосылу</string>
+    <string name="proxy_invalid">Мекенжай немесе порт жарамсыз</string>
+    <string name="proxy_testing">Тексерілуде…</string>
+    <string name="proxy_test_ok">Прокси жұмыс істейді (%d мс)</string>
+    <string name="proxy_test_failed">Қате: %s</string>
+    <string name="proxy_domains_hint">example.com, әр жолға біреуден</string>
+    <string name="proxy_domains_summary">Домен және оның барлық қосалқы домендері. Кеңейтілген DNS қосулы болуы керек</string>
+    <string name="proxy_apps_hint">Таңдалған қолданбалардың трафигі осы прокси арқылы өтеді. Тек TCP: прокси айналып өтпеуі үшін бұл қолданбалардың UDP және IPv6 трафигі бұғатталады. Прокси істемесе, қосылым орнатылмайды</string>
+
+    <!-- Themes and backup -->
+    <string name="theme_style">Тема стилі</string>
+    <string name="theme_style_default">Әдепкі</string>
+    <string name="theme_style_amoled">AMOLED (қара, қараңғы режимде)</string>
+    <string name="theme_accent">Екпін түсі</string>
+    <string name="theme_accent_default">Әдепкі</string>
+    <string name="theme_accent_red">Қызыл</string>
+    <string name="theme_accent_green">Жасыл</string>
+    <string name="theme_accent_orange">Қызғылт сары</string>
+    <string name="theme_accent_purple">Күлгін</string>
+    <string name="theme_accent_teal">Көгілдір</string>
+    <string name="theme_accent_pink">Қызғылт</string>
+    <string name="theme_accent_slate">Тақтатас</string>
+    <string name="theme_accent_picture">Суретіме сай</string>
+    <string name="theme_background">Өз фон суреті</string>
+    <string name="theme_background_set">Сурет таңдалды</string>
+    <string name="theme_background_none">Таңдалмаған</string>
+    <string name="theme_background_choose">Сурет таңдау</string>
+    <string name="theme_background_remove">Суретті алып тастау</string>
+    <string name="theme_background_failed">Суретті жүктеу мүмкін болмады</string>
+    <string name="theme_background_dim">Фонды күңгірттеу (%)</string>
+    <string name="backup_proxies">Прокситер (құпиясөзсіз)</string>
+
+    <!-- Telegram WS proxy -->
+    <string name="tg_ws_category">Telegram WS прокси</string>
+    <string name="tg_ws_enable">Telegram прокси (WebSocket)</string>
+    <string name="tg_ws_enable_summary">Жергілікті MTProto прокси: Telegram kws*.web.telegram.org-ға WebSocket арқылы қосылады. ByeDieDPI жұмыс істеп тұрғанда істейді</string>
+    <string name="tg_ws_port">Порт</string>
+    <string name="tg_ws_dc_ips">DC мекенжайлары (міндетті емес)</string>
+    <string name="tg_ws_dc_ips_hint">Пішім: 2:149.154.167.220, 4:149.154.167.220. Бос: кіріктірілген мекенжайлар, басқа DC атауы бойынша табылады</string>
+    <string name="tg_ws_via_byedpi">Telegram-ға ByeDPI арқылы қосылу</string>
+    <string name="tg_ws_via_byedpi_summary">Telegram-мен TLS қол алысу DPI айналып өту арқылы өтеді</string>
+    <string name="tg_ws_pool">Дайын қосылымдар (0-8)</string>
+    <string name="tg_ws_connect">Проксиді Telegram-ға қосу</string>
+    <string name="tg_ws_connect_summary">127.0.0.1:%d. Алдымен ByeDieDPI іске қосыңыз</string>
+    <string name="tg_ws_secret_reset">Жаңа құпия кілт жасау</string>
+    <string name="tg_ws_secret_reset_confirm">Ескі сілтеме істемейді, проксиді Telegram-ға қайта қосу керек</string>
+    <string name="tg_ws_secret_reset_done">Жаңа кілт жасалды. Проксиді Telegram-ға қайта қосыңыз</string>
+    <string name="tg_ws_link_copied">Telegram табылмады, сілтеме көшірілді</string>
 </resources>

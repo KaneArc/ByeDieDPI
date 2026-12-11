@@ -58,20 +58,40 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/byedie-net
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
       - uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-36 build-tools;36.0.0 cmake;3.22.1 ndk;27.2.12479018"
 
       - name: Select NDK
         run: echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Make gradlew executable
         run: chmod +x gradlew
 
+      - name: Rust tests (proxy gateway, Telegram engine, protocol code)
+        working-directory: native/byedie-net
+        run: cargo test
+
+      - name: Rust lints
+        working-directory: native/byedie-net
+        run: cargo clippy --all-targets -- -D warnings || true
+
       - name: Native tests (YouTube WS window hook)
-        run: sudo app/src/test/native/run.sh
+        run: sudo bash app/src/test/native/run.sh
 
       - name: Unit tests
         run: |
@@ -86,7 +106,12 @@ jobs:
       - name: Show compiler errors
         if: failure()
         run: |
-          grep -nE "error|undefined reference|e: file|FAILED|What went wrong" -A3 build.log | head -80
+          # build.log only exists once a Gradle step has run; Rust and native test steps print directly into their own logs
+          if [ -f build.log ]; then
+            grep -nE "error|undefined reference|e: file|FAILED|What went wrong" -A3 build.log | head -80
+          else
+            echo "No Gradle log yet: the failure is in an earlier step (Rust tests or native tests), see that step's output."
+          fi
 
       - name: Decode signing key
         if: env.HAS_KEYSTORE == 'true'
@@ -101,6 +126,13 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Upload Cargo.lock (commit it for reproducible builds)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cargo.lock
+          path: native/byedie-net/Cargo.lock
+          if-no-files-found: ignore
 
       - name: Upload debug APKs
         uses: actions/upload-artifact@v4

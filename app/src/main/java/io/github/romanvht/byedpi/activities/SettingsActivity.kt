@@ -204,6 +204,7 @@ class SettingsActivity : BaseActivity() {
             Section.APPS -> R.string.backup_selected_apps
             Section.DOMAIN_LISTS -> R.string.backup_domain_lists
             Section.DNS_RULES -> R.string.backup_dns_rules
+            Section.PROXIES -> R.string.backup_proxies
         }
 
 }

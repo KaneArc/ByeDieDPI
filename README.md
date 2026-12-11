@@ -1,65 +1,76 @@
 <div align="center">
-  <p>
-    <img src="https://github.com/romanvht/ByeDPIAndroid/raw/master/.github/images/app.svg" alt="Логотип ByeDPI" width="200" />
-  </p>
   <h1>ByeDieDPI Android</h1>
   <p>
     Русский |
     <a href="README-en.md">English</a> |
     <a href="README-tr.md">Türkçe</a>
   </p>
-  <p>
-    <a href="https://github.com/romanvht/ByeByeDPI/releases/latest"><img src="https://img.shields.io/github/v/release/romanvht/ByeByeDPI" alt="Latest Release" /></a>
-    <a href="https://github.com/romanvht/ByeByeDPI/releases"><img src="https://img.shields.io/github/downloads/romanvht/ByeByeDPI/total" alt="Downloads" /></a>
-    <a href="https://github.com/romanvht/ByeByeDPI/blob/master/LICENSE"><img src="https://img.shields.io/github/license/romanvht/ByeByeDPI" alt="License" /></a>
-    <a href="https://github.com/romanvht/ByeByeDPI"><img src="https://img.shields.io/github/languages/code-size/romanvht/ByeByeDPI" alt="GitHub code size in bytes"/></a>
-  </p>
 </div>
 
-Приложение для Android, которое локально запускает ByeDPI и перенаправляет весь трафик через него.
+ByeDieDPI — форк [ByeByeDPI](https://github.com/romanvht/ByeByeDPI). Приложение локально запускает [ByeDPI](https://github.com/hufrea/byedpi) и перенаправляет через него трафик с помощью VPN-режима Android, а также добавляет DNS-фильтрацию, файрвол для приложений, внешние прокси, прокси для Telegram и другое.
 
-Для стабильной работы может потребоваться изменить настройки. Подробнее о различных настройках можно прочитать в [документации ByeDPI](https://github.com/hufrea/byedpi/blob/main/README.md).
+Это не VPN-сервис: у него нет собственного сервера, он не шифрует трафик и не скрывает ваш IP-адрес. Включённые вами функции, которые обращаются к выбранному вами серверу (внешний прокси, шифрованный DNS, загрузка списков блокировки, WebSocket-путь Telegram), отправляют трафик туда.
 
-Приложение не является VPN. Оно использует VPN-режим на Android для перенаправления трафика, но не передает ничего на удаленный сервер. Оно не шифрует трафик и не скрывает ваш IP-адрес.
-
-У приложения есть единственный официальный сайт -> https://byebyedpi.xyz
+Для стабильной работы может потребоваться настройка. Описание параметров — в [документации ByeDPI](https://github.com/hufrea/byedpi/blob/main/README.md).
 
 ---
 
-### Возможности
+### Возможности оригинального приложения
+
 * Автозапуск сервиса при старте устройства
 * Сохранение списков параметров командной строки
 * Улучшена совместимость с Android TV/BOX
 * Раздельное туннелирование приложений
 * Импорт/экспорт настроек
 
+### Добавлено в этом форке
+
+**DNS** (режим VPN)
+* Встроенный DNS-движок: обычные серверы, DNS-over-TLS и DNS-over-HTTPS, основной и резервные серверы, кэш, таймаут и проверка скорости серверов. Шифрованный DNS может идти через ByeDPI, и его рукопожатие получает обход DPI.
+* Списки блокировки: 13 встроенных и ваши ссылки, форматы hosts, domain, wildcard и AdBlock, автообновление, проверка CNAME-маскировки. Действует самое точное правило, изменения применяются без переподключения.
+* Редактор hosts: привязка, блокировка и разрешение хостов, подстановки, импорт файлов hosts.
+* Не работает, если в Android включён Приватный DNS с именем хоста: система тогда обходит DNS VPN.
+
+**Файрвол для приложений** (режим VPN): полностью отключает интернет выбранным приложениям. Заблокированные приложения всегда идут через VPN независимо от списка обхода, а IPv6 не позволяет обойти блокировку.
+
+**Внешние прокси** (режим VPN)
+* HTTP, HTTPS и SOCKS5 с необязательным логином, назначаются приложениям и доменам, есть проверка соединения. К самому прокси можно подключаться через ByeDPI.
+* Если прокси не работает, соединение не устанавливается, а не уходит напрямую. UDP и IPv6 таких приложений блокируются, чтобы трафик не обходил прокси. Правила для доменов требуют DNS-движок.
+* Пароли шифруются ключом Android Keystore (Android 6+) и не попадают в резервные копии.
+
+**WebSocket-прокси для Telegram**: локальный MTProto-прокси, который передаёт Telegram через TLS WebSocket на `kws*.web.telegram.org`. Работает, пока запущен сервис, в режимах VPN и Proxy, добавляется в Telegram одной кнопкой. Сертификаты всегда проверяются.
+
+**YouTube WS** (`googlevideo.com`): режимы disabled, ws-fake, ws-disorder (по умолчанию) и ws-disorder2, выбор по домену, а не по IP серверов. Необязательное ограничение начального TCP-окна лишь приближает пакетный `wssize` из zapret2, который приложение Android выполнить не может.
+
+**Темы**: AMOLED, цвета акцента (или подобранный по вашей картинке) и своя картинка на фоне с настраиваемым затемнением. Исходные темы не изменены.
+
+**Совместимость и исправления**: настройки можно экспортировать и импортировать в обе стороны с оригинальным ByeByeDPI. Проверка стратегий теперь формирует аргументы так же, как реальный запуск, а применение проверенной стратегии переключает приложение в режим командной строки.
+
+**Внутри**: прокси-шлюз и движок Telegram написаны на Rust (tokio, rustls) и подключаются через JNI.
+
 ### Использование
+
 * Для работы автозапуска активируйте пункт в настройках.
-* Рекомендуется подключится один раз к VPN, чтобы принять запрос.
-* После этого, при загрузке устройства, приложение автоматически запустит сервис в зависимости от настроек (VPN/Proxy)
-* Комплексная инструкция от комьюнити [ByeDieDPI-Manual](https://byebyedpi.xyz)
+* Рекомендуется подключиться один раз к VPN, чтобы принять запрос.
+* После этого при загрузке устройства приложение автоматически запустит сервис в выбранном режиме (VPN/Proxy).
+* Новые функции находятся в настройках. DNS, файрвол и внешние прокси работают в режиме VPN.
+* Инструкция от сообщества для оригинального приложения: [руководство ByeByeDPI](https://byebyedpi.xyz)
 
-### Сборка
-1. Клонируйте репозиторий с сабмодулями:
-```bash
-git clone --recurse-submodules
-```
-2. Запустите скрипт сборки из корня репозитория:
-```bash
-./gradlew assembleRelease
-```
-3. APK будет в `app/build/outputs/apk/release/`
+### Лицензия
 
-> P.S.: hev_socks5_tunnel не соберется под Windows, вам нужно будет использовать WSL
+GPLv3, см. [LICENSE](LICENSE). Уведомления о сторонних компонентах — в [NOTICE.md](NOTICE.md).
 
-### Хеш подписи
-SHA-256:
-`77:45:10:75:AC:EA:40:64:06:47:5D:74:D4:59:88:3A:49:A6:40:51:FA:F3:2E:42:F7:18:F3:F9:77:7A:8D:FB`
+### Ссылки
 
-### Зависимости
-- [ByeDPI](https://github.com/hufrea/byedpi)
-- [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel)
+**Основа**
+* [romanvht/ByeByeDPI](https://github.com/romanvht/ByeByeDPI), в свою очередь основан на [dovecoteescapee/ByeDPIAndroid](https://github.com/dovecoteescapee/ByeDPIAndroid)
+* [hufrea/byedpi](https://github.com/hufrea/byedpi) — движок обхода DPI
+* [heiher/hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel) — мост между туннелем и SOCKS5
 
-### Благодарность
-- [hufrea](https://github.com/hufrea) - за [ByeDPI](https://github.com/hufrea/byedpi)
-- [dovecoteescapee](https://github.com/dovecoteescapee) - за изначальную реализацию [ByeDPIAndroid](https://github.com/dovecoteescapee/ByeDPIAndroid)
+**Идеи и форматы** (код не копировался)
+* [personalDNSfilter](https://github.com/IngoZenz/personaldnsfilter): синтаксис DNS-серверов и своих правил hosts, источники списков
+* [zapret2](https://github.com/bol-van/zapret2) и [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube): профиль `GooglevideoWS`
+* [Flowseal/tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy), [amurcanov/tg-ws-proxy-android](https://github.com/amurcanov/tg-ws-proxy-android) и [tg-ws-proxy-rs](https://crates.io/crates/tg-ws-proxy-rs): Telegram через WebSocket
+* [EwenLoy/ByeByeDPI-x-tg](https://github.com/EwenLoy/ByeByeDPI-x-tg): совместный запуск ByeDPI и WebSocket-прокси для Telegram
+
+**Библиотеки**: [tokio](https://tokio.rs), [rustls](https://github.com/rustls/rustls), [webpki-roots](https://crates.io/crates/webpki-roots) и крейты [RustCrypto](https://github.com/RustCrypto).

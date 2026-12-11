@@ -340,4 +340,71 @@
     <string name="youtube_ws_window">Giới hạn cửa sổ TCP ban đầu (xấp xỉ)</string>
     <string name="youtube_ws_window_summary">Cửa sổ nhỏ trong SYN của kết nối tới googlevideo.com. Không phải wssize của zapret2: ứng dụng Android không thể sửa gói tin. Cửa sổ tăng nhanh khi có dữ liệu</string>
     <string name="youtube_ws_window_needs_dns">Cần bật DNS nâng cao (chế độ VPN): địa chỉ googlevideo.com lấy từ phản hồi DNS</string>
+
+    <!-- Upstream proxies -->
+    <string name="proxy_category">Proxy ngoài</string>
+    <string name="proxy_setting">Proxy cho ứng dụng và tên miền</string>
+    <string name="proxy_summary">Hồ sơ đã bật: %d. Chỉ chế độ VPN</string>
+    <string name="proxy_add">Thêm proxy</string>
+    <string name="proxy_add_summary">HTTP, HTTPS hoặc SOCKS5</string>
+    <string name="proxy_empty">Chưa có proxy. Hãy thêm hồ sơ rồi chọn ứng dụng và tên miền đi qua nó</string>
+    <string name="proxy_details">%1$s · %2$s · ứng dụng: %3$d · tên miền: %4$d</string>
+    <string name="proxy_edit">Sửa</string>
+    <string name="proxy_apps">Ứng dụng</string>
+    <string name="proxy_domains">Tên miền</string>
+    <string name="proxy_test">Kiểm tra kết nối</string>
+    <string name="proxy_delete">Xóa</string>
+    <string name="proxy_name">Tên</string>
+    <string name="proxy_host">Địa chỉ máy chủ</string>
+    <string name="proxy_port">Cổng</string>
+    <string name="proxy_username">Tên đăng nhập (không bắt buộc)</string>
+    <string name="proxy_password">Mật khẩu</string>
+    <string name="proxy_via_byedpi">Kết nối tới proxy qua ByeDPI</string>
+    <string name="proxy_invalid">Địa chỉ hoặc cổng không hợp lệ</string>
+    <string name="proxy_testing">Đang kiểm tra…</string>
+    <string name="proxy_test_ok">Proxy hoạt động (%d ms)</string>
+    <string name="proxy_test_failed">Lỗi: %s</string>
+    <string name="proxy_domains_hint">example.com, mỗi dòng một tên</string>
+    <string name="proxy_domains_summary">Tên miền và mọi tên miền con. Cần bật DNS nâng cao</string>
+    <string name="proxy_apps_hint">Lưu lượng của ứng dụng đã chọn đi qua proxy này. Chỉ TCP: UDP và IPv6 của các ứng dụng này bị chặn để không đi vòng qua proxy. Nếu proxy lỗi, kết nối sẽ thất bại</string>
+
+    <!-- Themes and backup -->
+    <string name="theme_style">Kiểu giao diện</string>
+    <string name="theme_style_default">Mặc định</string>
+    <string name="theme_style_amoled">AMOLED (đen, ở chế độ tối)</string>
+    <string name="theme_accent">Màu nhấn</string>
+    <string name="theme_accent_default">Mặc định</string>
+    <string name="theme_accent_red">Đỏ</string>
+    <string name="theme_accent_green">Xanh lá</string>
+    <string name="theme_accent_orange">Cam</string>
+    <string name="theme_accent_purple">Tím</string>
+    <string name="theme_accent_teal">Xanh ngọc</string>
+    <string name="theme_accent_pink">Hồng</string>
+    <string name="theme_accent_slate">Xám đá</string>
+    <string name="theme_accent_picture">Theo ảnh của tôi</string>
+    <string name="theme_background">Ảnh nền tùy chỉnh</string>
+    <string name="theme_background_set">Đã chọn ảnh</string>
+    <string name="theme_background_none">Chưa chọn</string>
+    <string name="theme_background_choose">Chọn ảnh</string>
+    <string name="theme_background_remove">Xóa ảnh</string>
+    <string name="theme_background_failed">Không tải được ảnh</string>
+    <string name="theme_background_dim">Độ tối nền (%)</string>
+    <string name="backup_proxies">Proxy (không có mật khẩu)</string>
+
+    <!-- Telegram WS proxy -->
+    <string name="tg_ws_category">Proxy Telegram WS</string>
+    <string name="tg_ws_enable">Proxy Telegram (WebSocket)</string>
+    <string name="tg_ws_enable_summary">Proxy MTProto cục bộ: Telegram kết nối WebSocket tới kws*.web.telegram.org. Hoạt động khi ByeDieDPI đang chạy</string>
+    <string name="tg_ws_port">Cổng</string>
+    <string name="tg_ws_dc_ips">Địa chỉ DC (không bắt buộc)</string>
+    <string name="tg_ws_dc_ips_hint">Định dạng: 2:149.154.167.220, 4:149.154.167.220. Để trống: dùng địa chỉ có sẵn, DC khác tìm theo tên</string>
+    <string name="tg_ws_via_byedpi">Kết nối Telegram qua ByeDPI</string>
+    <string name="tg_ws_via_byedpi_summary">Bắt tay TLS với Telegram đi qua bộ vượt DPI</string>
+    <string name="tg_ws_pool">Kết nối dự phòng (0-8)</string>
+    <string name="tg_ws_connect">Thêm proxy vào Telegram</string>
+    <string name="tg_ws_connect_summary">127.0.0.1:%d. Hãy khởi động ByeDieDPI trước</string>
+    <string name="tg_ws_secret_reset">Tạo khóa bí mật mới</string>
+    <string name="tg_ws_secret_reset_confirm">Liên kết cũ sẽ ngừng hoạt động, cần thêm lại proxy vào Telegram</string>
+    <string name="tg_ws_secret_reset_done">Đã tạo khóa mới. Hãy thêm lại proxy vào Telegram</string>
+    <string name="tg_ws_link_copied">Không tìm thấy Telegram, đã sao chép liên kết</string>
 </resources>

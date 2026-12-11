@@ -4,7 +4,13 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.core.content.edit
 import androidx.preference.*
 import io.github.romanvht.byedpi.R
@@ -54,6 +60,40 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
                 SettingsUtils.setTheme(newValue as String)
                 true
             }
+
+        // Look: changes are applied by recreating the screen once the new value is stored
+        for (key in listOf("app_theme_style", "app_accent", "app_background_dim")) {
+            findPreferenceNotNull<Preference>(key).setOnPreferenceChangeListener { _, _ ->
+                view?.post { activity?.recreate() }
+                true
+            }
+        }
+
+        findPreferenceNotNull<Preference>("app_background")
+            .setOnPreferenceClickListener {
+                showBackgroundDialog()
+                true
+            }
+
+        setEditTestPreferenceListenerInt("tg_ws_port", 1024, 65535)
+        setEditTestPreferenceListenerInt("tg_ws_pool", 0, 8)
+        setEditTextPreferenceListener("tg_ws_dc_ips") { it.isBlank() || TgWsUtils.isValidDcIps(it) }
+
+        findPreferenceNotNull<Preference>("tg_ws_connect").setOnPreferenceClickListener {
+            openTelegramProxy()
+            true
+        }
+        findPreferenceNotNull<Preference>("tg_ws_secret_reset").setOnPreferenceClickListener {
+            AlertDialog.Builder(requireContext())
+                .setMessage(R.string.tg_ws_secret_reset_confirm)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    TgWsUtils.regenerateSecret(requireContext().getPreferences())
+                    Toast.makeText(requireContext(), R.string.tg_ws_secret_reset_done, Toast.LENGTH_LONG).show()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+            true
+        }
 
         findPreferenceNotNull<Preference>("proxy_test")
             .setOnPreferenceClickListener {
@@ -130,6 +170,8 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
         val dnsFilterLists = findPreferenceNotNull<Preference>("dns_filter_lists")
         val dnsHosts = findPreferenceNotNull<Preference>("dns_hosts_editor")
         val blockedApps = findPreferenceNotNull<Preference>("blocked_apps")
+        val proxyCategory = findPreferenceNotNull<PreferenceCategory>("proxy_category")
+        val proxies = findPreferenceNotNull<Preference>("upstream_proxies")
         val wsMode = findPreferenceNotNull<ListPreference>("youtube_ws_mode")
         val wsWindow = findPreferenceNotNull<SwitchPreference>("youtube_ws_window")
 
@@ -171,6 +213,18 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
             R.string.blocked_apps_summary,
             sharedPreferences?.getBlockedApps()?.size ?: 0
         )
+
+        val background = findPreferenceNotNull<Preference>("app_background")
+        val hasBackground = ThemeUtils.hasBackground(requireContext())
+        background.summary = getString(if (hasBackground) R.string.theme_background_set else R.string.theme_background_none)
+        findPreferenceNotNull<Preference>("app_background_dim").isEnabled = hasBackground
+
+        findPreferenceNotNull<Preference>("tg_ws_connect").summary =
+            getString(R.string.tg_ws_connect_summary, TgWsUtils.getPort(requireContext().getPreferences()))
+
+        // Upstream proxies route through the VPN; domain rules also need the DNS engine
+        proxyCategory.isVisible = mode == Mode.VPN
+        proxies.summary = getString(R.string.proxy_summary, requireContext().getProxyProfileCount())
 
         // The window limit needs the DNS engine: it learns the googlevideo.com addresses from DNS answers
         wsWindow.isVisible = mode == Mode.VPN
@@ -287,5 +341,51 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
     private fun openUrl(url: String) {
         val intent = Intent(Intent.ACTION_VIEW, url.toUri())
         startActivity(intent)
+    }
+
+    private val pickBackground = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        val context = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val saved = withContext(Dispatchers.IO) { ThemeUtils.saveBackground(context, uri) }
+            if (saved) {
+                activity?.recreate()
+            } else {
+                Toast.makeText(context, R.string.theme_background_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun showBackgroundDialog() {
+        val context = requireContext()
+        val items = buildList {
+            add(getString(R.string.theme_background_choose))
+            if (ThemeUtils.hasBackground(context)) add(getString(R.string.theme_background_remove))
+        }
+        AlertDialog.Builder(context)
+            .setTitle(R.string.theme_background)
+            .setItems(items.toTypedArray()) { _, which ->
+                if (which == 0) {
+                    pickBackground.launch("image/*")
+                } else {
+                    ThemeUtils.clearBackground(context)
+                    activity?.recreate()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** Opens Telegram with the proxy link, or copies the link when no app handles it. */
+    private fun openTelegramProxy() {
+        val context = requireContext()
+        val link = TgWsUtils.getLink(context.getPreferences())
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, link.toUri()))
+        } catch (_: android.content.ActivityNotFoundException) {
+            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Telegram proxy", link))
+            Toast.makeText(context, R.string.tg_ws_link_copied, Toast.LENGTH_LONG).show()
+        }
     }
 }
